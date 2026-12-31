@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Builds the x86_64 release APK, then checks that its SQLite library really is SQLCipher.
+# Usage: ci-build-android.sh <architecture>[,<architecture>...]
+# Builds the release APK, then checks that every SQLite library in it really is SQLCipher.
 set -euo pipefail
+architectures=$1
 
 # Shows the end of a log as an annotation on the workflow run.
 report() {
@@ -8,7 +10,7 @@ report() {
 }
 
 mkdir -p smoke
-if ! (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain) \
+if ! (cd android && ./gradlew assembleRelease -PreactNativeArchitectures="$architectures" --console=plain) \
   > smoke/gradle.log 2>&1; then
   grep -E '^e: |error:|FAILURE|What went wrong' -A4 smoke/gradle.log > smoke/errors.log || true
   report 'Android build failed' smoke/errors.log
@@ -17,9 +19,11 @@ if ! (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 
 fi
 
 apk=android/app/build/outputs/apk/release/app-release.apk
-unzip -p "$apk" 'lib/x86_64/libexpo-sqlite.so' > smoke/libexpo-sqlite.so
-if ! grep -q 'cipher_version' smoke/libexpo-sqlite.so; then
-  echo '::error::The SQLite library was built without SQLCipher'
-  exit 1
-fi
-rm smoke/libexpo-sqlite.so
+for architecture in ${architectures//,/ }; do
+  unzip -p "$apk" "lib/$architecture/libexpo-sqlite.so" > smoke/libexpo-sqlite.so
+  if ! grep -q 'cipher_version' smoke/libexpo-sqlite.so; then
+    echo "::error::The $architecture SQLite library was built without SQLCipher"
+    exit 1
+  fi
+  rm smoke/libexpo-sqlite.so
+done

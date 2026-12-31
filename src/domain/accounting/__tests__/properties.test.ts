@@ -1,0 +1,109 @@
+import * as fc from 'fast-check';
+
+import {
+  allocate,
+  attribute,
+  computeNets,
+  computeShares,
+  formatPaise,
+  MAX_PAISE,
+  PairBalances,
+  parseInrToPaise,
+  suggestSettlements,
+  sumAmounts,
+  type LedgerRow,
+} from '..';
+
+const PEOPLE = ['a', 'b', 'c', 'd', 'e', 'f'];
+const sum = (values: Iterable<number>) => [...values].reduce((total, value) => total + value, 0);
+
+const paise = fc.integer({ min: 1, max: MAX_PAISE });
+const people = fc.uniqueArray(fc.constantFrom(...PEOPLE), { minLength: 1 });
+const weights = fc
+  .uniqueArray(fc.tuple(fc.uuid(), fc.integer({ min: 0, max: MAX_PAISE })), {
+    minLength: 1,
+    maxLength: 50,
+    selector: ([key]) => key,
+  })
+  .filter((entries) => entries.some(([, weight]) => weight > 0));
+
+const expense = fc
+  .tuple(paise, people, people)
+  .map(([total, payers, participants]): Extract<LedgerRow, { type: 'expense' }> => ({
+    type: 'expense',
+    sign: 1,
+    paid: computeShares(total, { method: 'equal', participants: payers }),
+    shares: computeShares(total, { method: 'equal', participants }),
+  }));
+
+beforeAll(() => fc.configureGlobal({ numRuns: 1_000 }));
+
+test('allocation is exact, fair and independent of input order', () => {
+  fc.assert(
+    fc.property(fc.integer({ min: 0, max: MAX_PAISE }), weights, (total, entries) => {
+      const parts = allocate(total, new Map(entries));
+      const weightTotal = sum(entries.map(([, weight]) => weight));
+      expect(sumAmounts(parts)).toBe(total);
+      for (const [key, weight] of entries) {
+        const floor = Number((BigInt(total) * BigInt(weight)) / BigInt(weightTotal));
+        expect([floor, floor + 1]).toContain(parts.get(key));
+      }
+      expect([...allocate(total, new Map([...entries].reverse()))]).toEqual([...parts]);
+    }),
+  );
+});
+
+test('attribution pays each creditor exactly and never exceeds a debt', () => {
+  fc.assert(
+    fc.property(expense, ({ paid, shares }) => {
+      const nets = computeNets(paid, shares);
+      const transfers = attribute(nets);
+      for (const [person, net] of nets) {
+        const received = sum(transfers.filter((t) => t.to === person).map((t) => t.amount));
+        const given = sum(transfers.filter((t) => t.from === person).map((t) => t.amount));
+        expect(received - given).toBe(net);
+        expect(Math.min(received, given)).toBe(0);
+      }
+      expect(transfers.every(({ amount }) => amount > 0)).toBe(true);
+    }),
+  );
+});
+
+test('positions add up to zero, and reversing every row restores zero', () => {
+  fc.assert(
+    fc.property(fc.array(expense, { maxLength: 12 }), (rows) => {
+      const balances = PairBalances.fromRows(rows);
+      expect(sumAmounts(balances.positions())).toBe(0);
+      for (const a of PEOPLE) {
+        for (const b of PEOPLE) expect(balances.owes(a, b) + balances.owes(b, a)).toBe(0);
+      }
+      for (const row of rows) balances.apply({ ...row, sign: -1 });
+      expect([...balances.positions().values()].every((position) => position === 0)).toBe(true);
+    }),
+  );
+});
+
+test('the suggested payments clear every position in fewer payments than people', () => {
+  fc.assert(
+    fc.property(fc.array(expense, { minLength: 1, maxLength: 12 }), (rows) => {
+      const positions = PairBalances.fromRows(rows).positions();
+      const remaining = new Map(positions);
+      const payments = suggestSettlements(positions);
+      for (const { from, to, amount } of payments) {
+        expect(amount).toBeGreaterThan(0);
+        remaining.set(from, (remaining.get(from) ?? 0) + amount);
+        remaining.set(to, (remaining.get(to) ?? 0) - amount);
+      }
+      expect([...remaining.values()].every((position) => position === 0)).toBe(true);
+      expect(payments.length).toBeLessThanOrEqual(Math.max(0, positions.size - 1));
+    }),
+  );
+});
+
+test('formatted money can be typed back in', () => {
+  fc.assert(
+    fc.property(paise, (amount) => {
+      expect(parseInrToPaise(formatPaise(amount))).toEqual({ ok: true, paise: amount });
+    }),
+  );
+});

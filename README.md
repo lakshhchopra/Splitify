@@ -20,9 +20,7 @@ Phase 1 (foundation) is in progress. Groups, expenses and payments are not avail
 You need Node.js 26, JDK 17 and the Android SDK. Expo Go does not work, because the app contains native code.
 
 1. Run `npm ci`.
-2. In Supabase, create a project and enable the Google provider.
-   - Add the web client ID from step 3 to its client IDs.
-   - Leave **Skip nonce checks** off.
+2. Create a Supabase project. Put your web client ID from step 3 in `supabase/config.jsonc`, then run `npx supabase config push --remote=<project ref>`. This turns on Google sign-in and turns off email sign-in.
 3. In Google Cloud, create two OAuth clients:
    - a **Web application** client
    - an **Android** client with the package `io.github.lakshhchopra.splitify` and the SHA-1 fingerprint of your signing key

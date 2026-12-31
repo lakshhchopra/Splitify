@@ -77,7 +77,7 @@ Email codes; iOS; name-only people; group deletion; multiple currencies; user-de
 | Secrets | expo-secure-store | ~58.0.4 | [V] | Holds the database key and session material. Size limit [U], spike S1. |
 | Files | expo-file-system | ~58.0.18 | [S] | Attachment cache, private to the app. |
 | Images | expo-image-manipulator | ~58.0.16 | [S] | Resize and compress. Metadata stripping verified in S1. |
-| Auth | Local Expo module on Android Credential Manager (`modules/google-identity`) | androidx.credentials 1.6.0, googleid 1.2.1 | [V] | Replaces @react-native-google-signin/google-signin 17.0.0: its free version has no nonce support, which 4.7 requires. |
+| Auth | Local Expo module on Android Credential Manager (`modules/google-identity`) | androidx.credentials 1.6.0, googleid 1.2.0 | [V] | Replaces @react-native-google-signin/google-signin 17.0.0: its free version has no nonce support, which 4.7 requires. |
 | Auth | @supabase/supabase-js, react-native-url-polyfill | 2.121.0 | [V] npm | Client configuration in 4.7. |
 | Backend | Supabase: Postgres, Auth, Storage, Realtime, Edge Functions | Free plan | [V] | Limits in section 9. |
 | State | Zustand | 5.x | [U] | UI state only. |

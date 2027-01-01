@@ -1,61 +1,42 @@
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Button as PaperButton } from 'react-native-paper';
 
-import { MIN_TOUCH_SIZE, radius, spacing } from '@/theme/tokens';
+import { MIN_TOUCH_SIZE, typography } from '@/theme/tokens';
 import { usePalette } from '@/theme/use-palette';
 
-import { AppText } from './app-text';
+import type { IconName } from './icon';
 
 interface ButtonProps {
   readonly label: string;
   readonly onPress: () => void;
   readonly variant?: 'primary' | 'secondary' | 'danger';
+  readonly icon?: IconName;
   readonly busy?: boolean;
 }
 
-export function Button({ label, onPress, variant = 'primary', busy = false }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', icon, busy = false }: ButtonProps) {
   const palette = usePalette();
-  const { background, foreground } = {
-    primary: { background: palette.primary, foreground: 'onPrimary' },
-    secondary: { background: palette.surface, foreground: 'text' },
-    danger: { background: palette.danger, foreground: 'onDanger' },
-  }[variant] as { background: string; foreground: 'onPrimary' | 'text' | 'onDanger' };
-
+  const color = variant === 'danger' ? palette.danger : palette.primary;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ busy, disabled: busy }}
+    <PaperButton
+      mode={variant === 'secondary' ? 'outlined' : 'contained'}
+      icon={icon}
+      loading={busy}
       disabled={busy}
+      accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: background,
-          borderColor: variant === 'secondary' ? palette.border : background,
-          opacity: pressed || busy ? 0.7 : 1,
-        },
-      ]}
+      buttonColor={variant === 'secondary' ? 'transparent' : color}
+      textColor={
+        { primary: palette.onPrimary, secondary: palette.primary, danger: palette.onDanger }[
+          variant
+        ]
+      }
+      contentStyle={styles.content}
+      labelStyle={typography.label}
     >
-      {busy ? (
-        <ActivityIndicator color={palette[foreground]} />
-      ) : (
-        <AppText variant="label" color={foreground} style={styles.label}>
-          {label}
-        </AppText>
-      )}
-    </Pressable>
+      {label}
+    </PaperButton>
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    minHeight: MIN_TOUCH_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  label: { textAlign: 'center' },
-});
+const styles = StyleSheet.create({ content: { minHeight: MIN_TOUCH_SIZE } });

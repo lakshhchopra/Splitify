@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react';
-
-import { AppText } from '@/components/app-text';
-import { Screen } from '@/components/screen';
+import { Notice } from '@/components/layout';
+import { Screen, type ScreenProps } from '@/components/screen';
 
 import { useData, useRefresh } from './data-context';
 
@@ -13,15 +11,18 @@ const PROBLEMS = {
   syncing: null,
 } as const;
 
+type DataScreenProps = Omit<ScreenProps, 'refreshing' | 'onRefresh' | 'centered'>;
+
 /** A page that shows synced data: it can be refreshed, and it says when the data may be old. */
-export function DataScreen({ children }: { readonly children: ReactNode }) {
-  const problem = PROBLEMS[useData().phase];
+export function DataScreen({ children, ...props }: DataScreenProps) {
+  const { phase } = useData();
+  const problem = PROBLEMS[phase];
   return (
-    <Screen {...useRefresh()}>
+    <Screen {...props} {...useRefresh()}>
       {problem !== null && (
-        <AppText variant="caption" color="textMuted" accessibilityLiveRegion="polite">
+        <Notice icon={phase === 'offline' ? 'cloud-off-outline' : 'alert-circle-outline'}>
           {problem}
-        </AppText>
+        </Notice>
       )}
       {children}
     </Screen>

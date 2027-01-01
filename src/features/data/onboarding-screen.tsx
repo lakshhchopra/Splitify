@@ -35,6 +35,7 @@ export function OnboardingScreen({ onAccept, onSignOut }: OnboardingScreenProps)
       <AppText color="textMuted">Please read this before your account is created.</AppText>
       <PrivacyText />
       <TextField
+        icon="account-outline"
         label="Your name, as your groups will see it"
         value={name}
         onChangeText={setName}
@@ -46,7 +47,7 @@ export function OnboardingScreen({ onAccept, onSignOut }: OnboardingScreenProps)
         onChange={setAgreed}
       />
       <Failure message={failure} />
-      <Button label="Create my account" busy={busy} onPress={accept} />
+      <Button icon="check" label="Create my account" busy={busy} onPress={accept} />
       <Button label="Sign out" variant="secondary" onPress={onSignOut} />
     </Screen>
   );

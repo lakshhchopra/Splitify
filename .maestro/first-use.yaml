@@ -19,7 +19,7 @@ appId: io.github.lakshhchopra.splitify
     visible: 'Create a group'
     timeout: 30000
 - tapOn: 'Create a group'
-- tapOn: 'For example Flat 302'
+- tapOn: 'Name'
 - inputText: 'Flat 302'
 - hideKeyboard
 - tapOn: 'Create group'
@@ -29,7 +29,7 @@ appId: io.github.lakshhchopra.splitify
 - tapOn: 'Add expense'
 - tapOn: '0.00'
 - inputText: '1000.01'
-- tapOn: 'For example Dinner'
+- tapOn: 'What was it for.*'
 - inputText: 'Dinner'
 - hideKeyboard
 - assertVisible: 'Each person pays'

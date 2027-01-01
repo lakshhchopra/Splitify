@@ -2,14 +2,17 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Header, Row, Section } from '@/components/layout';
+import { Hero } from '@/components/hero';
+import type { IconName } from '@/components/icon';
+import { Notice, Row, Section } from '@/components/layout';
 import { ReasonButton } from '@/components/reason-button';
 import { Failure } from '@/components/state-views';
 import { formatDate } from '@/domain/dates';
 import { parseAmount } from '@/domain/entry';
 import { categoryName, type Expense } from '@/domain/records';
-import { findExpense, personName, type ExpenseView } from '@/domain/views';
+import { findExpense, fullName, personName, type ExpenseView } from '@/domain/views';
 import { DataScreen } from '@/features/data/data-screen';
+import { categoryIcon } from '@/features/category-icons';
 import { useSnapshot } from '@/features/data/data-context';
 import { MissingScreen } from '@/features/data/missing-screen';
 import { useCommand } from '@/features/data/use-command';
@@ -26,6 +29,13 @@ const HISTORY: Record<Expense['entry_kind'], string> = {
   refund: 'recorded a refund',
 };
 
+const HISTORY_ICONS: Record<Expense['entry_kind'], IconName> = {
+  expense: 'plus',
+  revision: 'pencil-outline',
+  reversal: 'undo-variant',
+  refund: 'cash-refund',
+};
+
 export function ExpenseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const snapshot = useSnapshot();
@@ -38,26 +48,40 @@ export function ExpenseScreen() {
   );
 
   return (
-    <DataScreen>
-      <Header title={head.description} />
-      {deleted && <AppText color="danger">This expense was deleted. It no longer counts.</AppText>}
-      <AppText variant="title">{rupees(head.total_minor)}</AppText>
-      {refunds.length > 0 && <AppText>{`${rupees(total)} after refunds`}</AppText>}
-      <AppText color="textMuted">
-        {`${formatDate(head.occurred_on)} · ${categoryName(head.category)}`}
-      </AppText>
+    <DataScreen title={head.description}>
+      {deleted && (
+        <Notice icon="delete-outline" tone="danger">
+          This expense was deleted. It no longer counts.
+        </Notice>
+      )}
+      <Hero
+        icon={categoryIcon(head.category)}
+        label={`${categoryName(head.category)} · ${formatDate(head.occurred_on)}`}
+        value={rupees(head.total_minor)}
+        note={refunds.length > 0 ? `${rupees(total)} after refunds` : undefined}
+      />
       {head.note !== '' && <AppText>{head.note}</AppText>}
       {head.tags.length > 0 && (
         <AppText color="textMuted">{head.tags.map((tag) => `#${tag}`).join(' ')}</AppText>
       )}
       <Section title="Paid by">
         {Object.entries(head.paid).map(([person, amount]) => (
-          <Row key={person} title={name(person)} value={rupees(amount)} />
+          <Row
+            key={person}
+            person={{ id: person, name: fullName(snapshot, person) }}
+            title={name(person)}
+            value={rupees(amount)}
+          />
         ))}
       </Section>
       <Section title="Shares">
         {Object.entries(head.shares).map(([person, amount]) => (
-          <Row key={person} title={name(person)} value={rupees(amount)} />
+          <Row
+            key={person}
+            person={{ id: person, name: fullName(snapshot, person) }}
+            title={name(person)}
+            value={rupees(amount)}
+          />
         ))}
       </Section>
       <Corrections view={view} />
@@ -70,6 +94,8 @@ export function ExpenseScreen() {
           .map((row) => (
             <Row
               key={row.id}
+              icon={HISTORY_ICONS[row.entry_kind]}
+              tone="neutral"
               title={`${name(row.created_by)} ${HISTORY[row.entry_kind]}`}
               subtitle={[formatTime(row.created_at), row.reason].filter(Boolean).join(' · ')}
               value={rupees(row.total_minor)}
@@ -108,11 +134,13 @@ function Corrections({ view }: { readonly view: ExpenseView }) {
       {refunds.length === 0 && (
         <>
           <Button
+            icon="pencil-outline"
             label="Edit expense"
             variant="secondary"
             onPress={() => router.push(`/group/${head.group_id}/expense?edit=${rootId}`)}
           />
           <ReasonButton
+            icon="delete-outline"
             label="Delete expense"
             busy={busy}
             onConfirm={(reason) => void run('reverse_expense', { expense_id: head.id, reason })}
@@ -122,6 +150,7 @@ function Corrections({ view }: { readonly view: ExpenseView }) {
       {refunds.map((row) => (
         <ReasonButton
           key={row.id}
+          icon="undo-variant"
           label={`Undo refund of ${rupees(row.total_minor)}`}
           busy={busy}
           onConfirm={(reason) => void run('reverse_expense', { expense_id: row.id, reason })}
@@ -132,6 +161,7 @@ function Corrections({ view }: { readonly view: ExpenseView }) {
           // A new refund starts with an empty form.
           key={refunds.length}
           withAmount
+          icon="cash-refund"
           label="Record a refund"
           busy={busy}
           onConfirm={refund}

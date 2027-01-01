@@ -1,9 +1,11 @@
 import Constants from 'expo-constants';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/form';
+import { Avatar } from '@/components/icon';
 import { Row, Section } from '@/components/layout';
 import { Failure } from '@/components/state-views';
 import { toIsoDate } from '@/domain/dates';
@@ -15,6 +17,8 @@ import { DataScreen } from '@/features/data/data-screen';
 import { useAction, useCommand } from '@/features/data/use-command';
 import { formatTime } from '@/features/format';
 
+import { spacing } from '@/theme/tokens';
+
 import { shareFile } from './export-file';
 
 export function ProfileScreen() {
@@ -25,17 +29,31 @@ export function ProfileScreen() {
   const name = snapshot.people.find((p) => p.id === snapshot.me)?.name ?? '';
 
   return (
-    <DataScreen>
-      <AppText variant="title">Profile</AppText>
-      {email !== null && <AppText color="textMuted">{email}</AppText>}
+    <DataScreen main title="Profile">
+      <View style={styles.person}>
+        <Avatar id={snapshot.me ?? ''} name={name} size={80} />
+        <AppText variant="heading">{name}</AppText>
+        {email !== null && <AppText color="textMuted">{email}</AppText>}
+      </View>
       <NameForm key={name} name={name} />
       <Section>
-        <Row title="My spending" href="/spending" />
-        <Row title="Privacy" href="/privacy" />
-        <Row title="Delete my account" href="/account" />
+        <Row icon="chart-donut" title="My spending" href="/spending" />
+        <Row icon="shield-lock-outline" title="Privacy" href="/privacy" />
+        <Row
+          icon="account-remove-outline"
+          tone="danger"
+          title="Delete my account"
+          href="/account"
+        />
       </Section>
       <Export />
-      <Button label="Sign out" variant="secondary" busy={busy} onPress={() => void signOut()} />
+      <Button
+        icon="logout"
+        label="Sign out"
+        variant="secondary"
+        busy={busy}
+        onPress={() => void signOut()}
+      />
       <AppText variant="caption" color="textMuted">
         {`Version ${Constants.expoConfig?.version ?? 'unknown'}`}
       </AppText>
@@ -57,7 +75,13 @@ function NameForm({ name: current }: { readonly name: string }) {
   };
   return (
     <>
-      <TextField label="Your name" value={name} onChangeText={setName} maxLength={60} />
+      <TextField
+        label="Your name"
+        icon="account-outline"
+        value={name}
+        onChangeText={setName}
+        maxLength={60}
+      />
       <Failure message={failure} />
       {name.trim() !== current && <Button label="Save name" busy={busy} onPress={save} />}
     </>
@@ -75,12 +99,14 @@ function Export() {
       </AppText>
       <Failure message={failure} />
       <Button
+        icon="file-delimited-outline"
         label="Spreadsheet (CSV)"
         variant="secondary"
         busy={busy}
         onPress={() => void perform(() => shareFile(fileName('csv'), toCsv(snapshot), 'text/csv'))}
       />
       <Button
+        icon="code-json"
         label="All my data (JSON)"
         variant="secondary"
         busy={busy}
@@ -97,3 +123,7 @@ function Export() {
     </Section>
   );
 }
+
+const styles = StyleSheet.create({
+  person: { alignItems: 'center', gap: spacing.xs, paddingBottom: spacing.sm },
+});

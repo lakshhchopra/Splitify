@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { AmountField } from '@/components/form';
-import { Row, Section } from '@/components/layout';
+import { EmptyState, Row, Section } from '@/components/layout';
 import { ReasonButton } from '@/components/reason-button';
 import { Failure } from '@/components/state-views';
 import { formatDate } from '@/domain/dates';
 import { parseAmount } from '@/domain/entry';
 import type { Occurrence, Template } from '@/domain/records';
 import { personName } from '@/domain/views';
+import { categoryIcon } from '@/features/category-icons';
 import { useCommand } from '@/features/data/use-command';
 import { rupees } from '@/features/format';
 import { useGroup } from '@/features/groups/use-group';
@@ -39,17 +40,21 @@ export function BillList() {
         );
       })}
       {templates.length === 0 && (
-        <AppText color="textMuted">
-          Bills that repeat every month, such as rent or internet, appear here.
-        </AppText>
+        <EmptyState
+          icon="calendar-sync-outline"
+          title="No monthly bills"
+          message="Bills that repeat every month, such as rent or internet, appear here."
+        />
       )}
       {templates.length > 0 && (
         <Section title="Every month">
           {templates.map((template) => (
             <Row
               key={template.id}
+              icon={categoryIcon(template.category)}
+              tone={template.state === 'active' ? 'primary' : 'neutral'}
               title={template.name}
-              subtitle={`Day ${template.day_of_month} · paid by ${personName(snapshot, template.payer_id)} · ${STATES[template.state]}`}
+              subtitle={`Day ${template.day_of_month} · paid by ${template.payer_id === snapshot.me ? 'you' : personName(snapshot, template.payer_id)} · ${STATES[template.state]}`}
               value={template.amount_minor === null ? 'Varies' : rupees(template.amount_minor)}
               href={
                 can('A4') && template.state !== 'ended'
@@ -62,6 +67,7 @@ export function BillList() {
       )}
       {can('A4') && (
         <Button
+          icon="calendar-plus"
           label="Add a monthly bill"
           variant="secondary"
           onPress={() => router.push(`/group/${group.id}/bill`)}
@@ -112,6 +118,7 @@ function DueBill({ occurrence, template }: DueBillProps) {
           <Button label="Save amount" busy={busy} onPress={save} />
           {can('A4') && (
             <ReasonButton
+              icon="skip-next-outline"
               label="Skip this month"
               busy={busy}
               onConfirm={(reason) =>

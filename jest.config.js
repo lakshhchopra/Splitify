@@ -27,9 +27,8 @@ module.exports = {
       testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/domain/'],
       moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',
-        // Jest cannot load the ES modules that Metro uses.
-        '^lucide-react-native/icons/(.*)$':
-          '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
+        '^@react-native-vector-icons/material-design-icons$':
+          '<rootDir>/test-support/material-design-icons.js',
       },
       collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/domain/**', '!**/__tests__/**'],
     },

@@ -3,10 +3,12 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Header, Row, Section } from '@/components/layout';
+import { Hero } from '@/components/hero';
+import { Row, Section } from '@/components/layout';
 import { formatMonth, toIsoDate } from '@/domain/dates';
 import { categoryName } from '@/domain/records';
 import { monthlySpending } from '@/domain/views';
+import { categoryIcon } from '@/features/category-icons';
 import { useSnapshot } from '@/features/data/data-context';
 import { DataScreen } from '@/features/data/data-screen';
 import { rupees } from '@/features/format';
@@ -29,18 +31,20 @@ export function SpendingScreen() {
   const largest = spending[0]?.[1] ?? 1;
 
   return (
-    <DataScreen>
-      <Header title="My spending" />
-      <AppText variant="heading">{formatMonth(month)}</AppText>
-      <AppText variant="title">{rupees(total)}</AppText>
+    <DataScreen title="My spending">
+      <Hero icon="chart-donut" label={formatMonth(month)} value={rupees(total)} />
       <AppText variant="caption" color="textMuted">
         Your share of expenses in groups that you can see. Payments and loans do not count.
       </AppText>
       <Section title="By category">
-        {spending.length === 0 && <Row title="Nothing this month" />}
+        {spending.length === 0 && <Row icon="check-circle-outline" title="Nothing this month" />}
         {spending.map(([category, amount]) => (
           <View key={category}>
-            <Row title={categoryName(category)} value={rupees(amount)} />
+            <Row
+              icon={categoryIcon(category)}
+              title={categoryName(category)}
+              value={rupees(amount)}
+            />
             <View
               style={[
                 styles.bar,
@@ -54,12 +58,14 @@ export function SpendingScreen() {
         ))}
       </Section>
       <Button
+        icon="chevron-left"
         label="Earlier month"
         variant="secondary"
         onPress={() => setMonth(moveMonth(month, -1))}
       />
       {month < thisMonth && (
         <Button
+          icon="chevron-right"
           label="Later month"
           variant="secondary"
           onPress={() => setMonth(moveMonth(month, 1))}

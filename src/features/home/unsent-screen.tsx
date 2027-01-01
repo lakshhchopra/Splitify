@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Header, Section } from '@/components/layout';
+import { EmptyState, Section } from '@/components/layout';
+import { Failure } from '@/components/state-views';
 import type { OutboxItem } from '@/domain/records';
 import { confirm } from '@/features/confirm';
 import { useData } from '@/features/data/data-context';
@@ -39,9 +40,10 @@ export function UnsentScreen() {
   };
 
   return (
-    <DataScreen>
-      <Header title="Not sent" />
-      {items.length === 0 && <AppText color="textMuted">Everything has been sent.</AppText>}
+    <DataScreen title="Not sent">
+      {items.length === 0 && (
+        <EmptyState icon="cloud-check-outline" title="Everything has been sent" />
+      )}
       {items.map((item) => (
         <Section key={item.opId} title={TITLES[item.type] ?? 'Change'}>
           <AppText>{describePayload(item.payload)}</AppText>
@@ -51,9 +53,10 @@ export function UnsentScreen() {
             </AppText>
           ) : (
             <>
-              <AppText color="danger">{describeCode(item.errorCode, item.errorDetail)}</AppText>
+              <Failure message={describeCode(item.errorCode, item.errorDetail)} />
               {item.type === 'create_expense' && (
                 <Button
+                  icon="pencil-outline"
                   label="Correct it"
                   onPress={() => router.push(`/group/${item.groupId}/expense?unsent=${item.opId}`)}
                 />

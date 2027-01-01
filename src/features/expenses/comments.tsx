@@ -47,6 +47,7 @@ export function Comments({
         <Comment
           key={id}
           body={body}
+          person={{ id: author, name: personName(snapshot, author) }}
           details={`${personName(snapshot, author)}, ${formatTime(at)}`}
           onDelete={author === snapshot.me && can('A3') ? () => void remove(id) : undefined}
         />
@@ -64,7 +65,13 @@ export function Comments({
             maxLength={1000}
             multiline
           />
-          <Button label="Send" variant="secondary" busy={busy} onPress={() => void send()} />
+          <Button
+            label="Send"
+            icon="send-outline"
+            variant="secondary"
+            busy={busy}
+            onPress={() => void send()}
+          />
         </>
       )}
       {!can('A3') && comments.length === 0 && <AppText color="textMuted">No comments.</AppText>}
@@ -74,14 +81,15 @@ export function Comments({
 
 interface CommentProps {
   readonly body: string;
+  readonly person: { readonly id: string; readonly name: string };
   readonly details: string;
   readonly onDelete?: () => void;
 }
 
-function Comment({ body, details, onDelete }: CommentProps) {
+function Comment({ body, person, details, onDelete }: CommentProps) {
   return (
     <>
-      <Row title={body} subtitle={details} />
+      <Row person={person} title={body} subtitle={details} />
       {onDelete && <Button label="Delete my comment" variant="secondary" onPress={onDelete} />}
     </>
   );

@@ -2,10 +2,13 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
 
 import { MessageView } from '@/components/state-views';
 import { SessionProvider, useSession } from '@/features/auth/session-context';
 import { invalidSettings, services } from '@/services';
+import { darkTheme, lightTheme } from '@/theme/paper-theme';
 import { usePalette } from '@/theme/use-palette';
 
 void SplashScreen.preventAutoHideAsync();
@@ -49,8 +52,9 @@ function SetupNeeded() {
 }
 
 export default function RootLayout() {
+  const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
-    <>
+    <PaperProvider theme={theme}>
       <StatusBar style="auto" />
       {services === null ? (
         <SetupNeeded />
@@ -59,6 +63,6 @@ export default function RootLayout() {
           <RootNavigator />
         </SessionProvider>
       )}
-    </>
+    </PaperProvider>
   );
 }

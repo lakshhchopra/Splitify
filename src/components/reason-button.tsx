@@ -2,10 +2,12 @@ import { useState } from 'react';
 
 import { Button } from './button';
 import { AmountField, TextField } from './form';
+import type { IconName } from './icon';
 import { Failure } from './state-views';
 
 interface ReasonButtonProps {
   readonly label: string;
+  readonly icon: IconName;
   readonly busy: boolean;
   /** Also asks for an amount, for example for a refund. */
   readonly withAmount?: boolean;
@@ -15,13 +17,20 @@ interface ReasonButtonProps {
 const MIN_LENGTH = 3;
 
 /** A correction that others will see. It asks for a short reason before it does anything. */
-export function ReasonButton({ label, busy, withAmount = false, onConfirm }: ReasonButtonProps) {
+export function ReasonButton({
+  label,
+  icon,
+  busy,
+  withAmount = false,
+  onConfirm,
+}: ReasonButtonProps) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [amount, setAmount] = useState('');
   const [tooShort, setTooShort] = useState(false);
 
-  if (!open) return <Button label={label} variant="secondary" onPress={() => setOpen(true)} />;
+  if (!open)
+    return <Button icon={icon} label={label} variant="secondary" onPress={() => setOpen(true)} />;
   return (
     <>
       {withAmount && <AmountField label="Amount" value={amount} onChangeText={setAmount} />}

@@ -40,6 +40,10 @@ class GoogleIdentityModule : Module() {
     }
   }
 
+  /** Google's message names a wrong setup, for example "[28444] Developer console is not set up correctly". */
+  private fun describe(error: GetCredentialException): String =
+    "${error.type.substringAfterLast('.')}: ${error.errorMessage ?: "no message"}"
+
   private suspend fun requestIdToken(serverClientId: String, hashedNonce: String): String {
     val activity = appContext.currentActivity ?: throw Exceptions.MissingActivity()
     val option = GetSignInWithGoogleOption.Builder(serverClientId).setNonce(hashedNonce).build()
@@ -48,13 +52,13 @@ class GoogleIdentityModule : Module() {
     val credential = try {
       CredentialManager.create(activity).getCredential(activity, request).credential
     } catch (error: GetCredentialCancellationException) {
-      throw CodedException("ERR_CANCELLED", "Sign-in was cancelled", error)
+      throw CodedException("ERR_CANCELLED", describe(error), error)
     } catch (error: NoCredentialException) {
-      throw CodedException("ERR_NO_ACCOUNT", "No Google account is available", error)
+      throw CodedException("ERR_NO_ACCOUNT", describe(error), error)
     } catch (error: GetCredentialProviderConfigurationException) {
-      throw CodedException("ERR_UNAVAILABLE", "Google Play services is not available", error)
+      throw CodedException("ERR_UNAVAILABLE", describe(error), error)
     } catch (error: GetCredentialException) {
-      throw CodedException("ERR_SIGN_IN_FAILED", "Google sign-in failed", error)
+      throw CodedException("ERR_SIGN_IN_FAILED", describe(error), error)
     }
 
     if (

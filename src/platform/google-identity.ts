@@ -6,9 +6,12 @@ export type GoogleSignInFailure = 'cancelled' | 'no_account' | 'unavailable' | '
 
 export class GoogleSignInError extends Error {
   readonly reason: GoogleSignInFailure;
+  /** Google's own words, which name the cause of a wrong setup. */
+  readonly detail: string;
 
   constructor(reason: GoogleSignInFailure, options?: ErrorOptions) {
     super(`Google sign-in: ${reason}`, options);
+    this.detail = options?.cause instanceof Error ? options.cause.message : '';
     this.name = 'GoogleSignInError';
     this.reason = reason;
   }

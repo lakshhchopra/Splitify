@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { AppText } from '@/components/app-text';
-import { Header, Row, Section } from '@/components/layout';
+import { Hero } from '@/components/hero';
+import { Row, Section } from '@/components/layout';
 import { ReasonButton } from '@/components/reason-button';
 import { Failure } from '@/components/state-views';
 import { formatDate } from '@/domain/dates';
@@ -13,6 +14,8 @@ import { MissingScreen } from '@/features/data/missing-screen';
 import { useCommand } from '@/features/data/use-command';
 import { formatTime, rupees } from '@/features/format';
 import { useGroup } from '@/features/groups/use-group';
+
+import { METHOD_ICONS } from './payment-fields';
 
 /** A payment in a group, or a payment of a personal debt. */
 export function PaymentScreen() {
@@ -30,19 +33,30 @@ export function PaymentScreen() {
   const name = (person: string) => personName(snapshot, person);
 
   return (
-    <DataScreen>
-      <Header title={`${name(payment.payer_id)} paid ${name(payment.payee_id)}`} />
-      <AppText variant="title">{rupees(payment.amount_minor)}</AppText>
+    <DataScreen title={`${name(payment.payer_id)} paid ${name(payment.payee_id)}`}>
+      <Hero
+        icon="hand-coin-outline"
+        label={formatDate(payment.occurred_on)}
+        value={rupees(payment.amount_minor)}
+      />
       <Section>
-        <Row title="Date" value={formatDate(payment.occurred_on)} />
-        <Row title="Method" value={PAYMENT_METHODS[payment.method]} />
-        {payment.reference !== '' && <Row title="Reference" value={payment.reference} />}
         <Row
+          icon={METHOD_ICONS[payment.method]}
+          title="Method"
+          value={PAYMENT_METHODS[payment.method]}
+        />
+        {payment.reference !== '' && (
+          <Row icon="pound" title="Reference" value={payment.reference} />
+        )}
+        <Row
+          icon="account-edit-outline"
           title="Recorded by"
           subtitle={formatTime(payment.created_at)}
           value={name(payment.created_by)}
         />
-        {context !== null && <Row title="Group" value={context.group.name} />}
+        {context !== null && (
+          <Row icon="account-group-outline" title="Group" value={context.group.name} />
+        )}
       </Section>
       {reversal === undefined && isAffectedByEdit(snapshot, payment) && (
         <AppText color="textMuted">
@@ -57,6 +71,7 @@ export function PaymentScreen() {
       <Failure message={failure} />
       {reversal === undefined && payment.sign === 1 && allowed && (
         <ReasonButton
+          icon="undo-variant"
           label="Undo payment"
           busy={busy}
           onConfirm={(reason) =>

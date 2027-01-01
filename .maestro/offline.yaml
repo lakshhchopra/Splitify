@@ -14,7 +14,7 @@ appId: io.github.lakshhchopra.splitify
 - tapOn: 'Add expense'
 - tapOn: '0.00'
 - inputText: '50'
-- tapOn: 'For example Dinner'
+- tapOn: 'What was it for.*'
 - inputText: 'Milk'
 - hideKeyboard
 - scrollUntilVisible:

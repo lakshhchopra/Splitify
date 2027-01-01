@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/button';
 import { TextField } from '@/components/form';
-import { Header } from '@/components/layout';
+import { EmptyState } from '@/components/layout';
 import { Screen } from '@/components/screen';
 import { Failure } from '@/components/state-views';
 import { useCommand } from '@/features/data/use-command';
@@ -24,16 +24,22 @@ export function NewGroupScreen() {
   };
 
   return (
-    <Screen>
-      <Header title="New group" />
+    <Screen title="New group">
+      <EmptyState
+        icon="account-multiple-plus-outline"
+        title="Who do you share with?"
+        message="Name the group first. You can invite people in the next step."
+      />
       <TextField
         label="Name"
-        placeholder="For example Flat 302"
+        hint="For example Flat 302"
+        icon="home-outline"
         value={name}
         onChangeText={setName}
         maxLength={80}
       />
       <TextField
+        icon="text"
         label="Description (optional)"
         value={description}
         onChangeText={setDescription}
@@ -41,7 +47,7 @@ export function NewGroupScreen() {
         multiline
       />
       <Failure message={failure} />
-      <Button label="Create group" busy={busy} onPress={() => void create()} />
+      <Button icon="check" label="Create group" busy={busy} onPress={() => void create()} />
     </Screen>
   );
 }

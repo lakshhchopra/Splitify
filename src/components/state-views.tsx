@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 
 import { usePalette } from '@/theme/use-palette';
 
 import { AppText } from './app-text';
+import type { IconName } from './icon';
+import { EmptyState, Notice } from './layout';
 import { Screen } from './screen';
 
 export function LoadingView({ label = 'Loading' }: { readonly label?: string }) {
@@ -11,6 +14,9 @@ export function LoadingView({ label = 'Loading' }: { readonly label?: string }) 
   return (
     <Screen centered>
       <ActivityIndicator accessibilityLabel={label} color={palette.primary} size="large" />
+      <AppText color="textMuted" style={styles.center}>
+        {label}
+      </AppText>
     </Screen>
   );
 }
@@ -18,17 +24,23 @@ export function LoadingView({ label = 'Loading' }: { readonly label?: string }) 
 interface MessageViewProps {
   readonly title: string;
   readonly message: string;
+  readonly icon?: IconName;
   /** Actions, such as a retry button. */
   readonly children?: ReactNode;
 }
 
-/** Full-screen message for empty and error states. */
-export function MessageView({ title, message, children }: MessageViewProps) {
+/** Full-screen message for error states. */
+export function MessageView({
+  title,
+  message,
+  icon = 'alert-circle-outline',
+  children,
+}: MessageViewProps) {
   return (
     <Screen centered>
-      <AppText variant="heading">{title}</AppText>
-      <AppText color="textMuted">{message}</AppText>
-      {children}
+      <EmptyState icon={icon} title={title} message={message}>
+        {children}
+      </EmptyState>
     </Screen>
   );
 }
@@ -36,8 +48,10 @@ export function MessageView({ title, message, children }: MessageViewProps) {
 export function Failure({ message }: { readonly message: string | null }) {
   if (message === null) return null;
   return (
-    <AppText accessibilityLiveRegion="assertive" color="danger">
+    <Notice icon="alert-circle-outline" tone="danger">
       {message}
-    </AppText>
+    </Notice>
   );
 }
+
+const styles = StyleSheet.create({ center: { textAlign: 'center' } });

@@ -3,26 +3,28 @@ import { useState } from 'react';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { AmountField, Chips, DateField, TextField, Toggle } from '@/components/form';
-import { Header } from '@/components/layout';
+import {
+  AmountField,
+  Chips,
+  DateField,
+  LargeAmountField,
+  TextField,
+  Toggle,
+} from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Failure } from '@/components/state-views';
 import { useGoBack } from '@/components/use-go-back';
 import { toIsoDate } from '@/domain/dates';
 import { amountText, parseAmount, parsePaid, previewShares } from '@/domain/entry';
-import { CATEGORIES, type Category, type Expense, type OutboxItem } from '@/domain/records';
+import { type Category, type Expense, type OutboxItem } from '@/domain/records';
 import { activeMembers, findExpense, personName } from '@/domain/views';
+import { CATEGORY_OPTIONS } from '@/features/category-icons';
 import { useData } from '@/features/data/data-context';
 import { MissingScreen } from '@/features/data/missing-screen';
 import { useCommand } from '@/features/data/use-command';
 import { useGroup } from '@/features/groups/use-group';
 
 import { SplitEditor, draftFromValues, readSplit, type SplitDraft } from './split-editor';
-
-export const CATEGORY_OPTIONS = Object.entries(CATEGORIES).map(([value, label]) => ({
-  value: value as Category,
-  label,
-}));
 
 interface Draft {
   readonly amount: string;
@@ -178,9 +180,8 @@ function ExpenseForm({ initial, head, item }: ExpenseFormProps) {
   };
 
   return (
-    <Screen>
-      <Header title={head ? 'Edit expense' : `New expense in ${group.name}`} />
-      <AmountField
+    <Screen title={head ? 'Edit expense' : `New expense in ${group.name}`}>
+      <LargeAmountField
         label="Amount (₹)"
         value={draft.amount}
         onChangeText={(amount) => change({ amount })}
@@ -188,7 +189,7 @@ function ExpenseForm({ initial, head, item }: ExpenseFormProps) {
       />
       <TextField
         label="What was it for?"
-        placeholder="For example Dinner"
+        icon="text-short"
         value={draft.description}
         onChangeText={(description) => change({ description })}
         maxLength={200}
@@ -211,7 +212,7 @@ function ExpenseForm({ initial, head, item }: ExpenseFormProps) {
       ) : (
         <Chips
           label="Paid by"
-          options={people.map(({ id, name }) => ({ value: id, label: name }))}
+          options={people.map(({ id, name }) => ({ value: id, label: name, personId: id }))}
           selected={[draft.payer]}
           onPress={(payer) => change({ payer })}
         />
@@ -230,6 +231,7 @@ function ExpenseForm({ initial, head, item }: ExpenseFormProps) {
       />
       <TextField
         label="Note (optional)"
+        icon="note-text-outline"
         value={draft.note}
         onChangeText={(note) => change({ note })}
         maxLength={500}
@@ -237,6 +239,7 @@ function ExpenseForm({ initial, head, item }: ExpenseFormProps) {
       />
       <TextField
         label="Tags (optional, separated by commas)"
+        icon="tag-outline"
         value={draft.tags}
         onChangeText={(tags) => change({ tags })}
         autoCapitalize="none"
@@ -256,7 +259,12 @@ function ExpenseForm({ initial, head, item }: ExpenseFormProps) {
         </>
       )}
       <Failure message={failure} />
-      <Button label={head ? 'Save change' : 'Save'} busy={busy} onPress={() => void save()} />
+      <Button
+        icon="check"
+        label={head ? 'Save change' : 'Save'}
+        busy={busy}
+        onPress={() => void save()}
+      />
     </Screen>
   );
 }

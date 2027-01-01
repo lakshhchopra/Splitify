@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Toggle } from '@/components/form';
-import { Header } from '@/components/layout';
 import { Failure } from '@/components/state-views';
 import { useSession } from '@/features/auth/session-context';
 import { useData } from '@/features/data/data-context';
@@ -26,8 +25,7 @@ export function AccountScreen() {
   };
 
   return (
-    <DataScreen>
-      <Header title="Delete my account" />
+    <DataScreen title="Delete my account">
       <AppText>
         Your name, your email address and your sign-in are deleted. This cannot be undone.
       </AppText>
@@ -46,6 +44,7 @@ export function AccountScreen() {
       />
       <Failure message={failure} />
       <Button
+        icon="delete-outline"
         label="Confirm with Google and delete"
         variant="danger"
         busy={busy}

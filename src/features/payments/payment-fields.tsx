@@ -1,15 +1,24 @@
 import { useState } from 'react';
 
 import { AmountField, Chips, DateField, TextField } from '@/components/form';
+import type { IconName } from '@/components/icon';
 import type { Paise } from '@/domain/accounting';
 import { toIsoDate } from '@/domain/dates';
 import { amountText, parseAmount, type Parsed } from '@/domain/entry';
 import { PAYMENT_METHODS, type PaymentMethod } from '@/domain/records';
 import { rupees } from '@/features/format';
 
+export const METHOD_ICONS: Record<PaymentMethod, IconName> = {
+  upi: 'cellphone-nfc',
+  cash: 'cash-multiple',
+  bank: 'bank-outline',
+  other: 'dots-horizontal',
+};
+
 const METHODS = Object.entries(PAYMENT_METHODS).map(([value, label]) => ({
   value: value as PaymentMethod,
   label,
+  icon: METHOD_ICONS[value as PaymentMethod],
 }));
 
 /** The part that payments in a group and payments of a personal debt share. */

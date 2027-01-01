@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/form';
-import { Header, Section } from '@/components/layout';
+import { EmptyState, Section } from '@/components/layout';
 import { Failure } from '@/components/state-views';
 import type { InvitationPreview, Payload } from '@/data/remote/remote-api';
 import { useData } from '@/features/data/data-context';
@@ -43,15 +43,22 @@ export function JoinGroupScreen() {
 
   if (waiting) {
     return (
-      <DataScreen>
-        <Header title="Request sent" />
-        <AppText>You can open the group when an admin of the group lets you in.</AppText>
+      <DataScreen title="Request sent">
+        <EmptyState
+          icon="clock-outline"
+          title="Waiting for approval"
+          message="You can open the group when an admin of the group lets you in."
+        />
       </DataScreen>
     );
   }
   return (
-    <DataScreen>
-      <Header title="Join a group" />
+    <DataScreen title="Join a group">
+      <EmptyState
+        icon="ticket-confirmation-outline"
+        title="Have an invitation?"
+        message="Ask a member of the group for a code with 12 letters and numbers."
+      />
       {invited.map(({ id, group_name: name }) => (
         <Section key={id} title={`You are invited to ${name}`}>
           <Button
@@ -62,6 +69,7 @@ export function JoinGroupScreen() {
         </Section>
       ))}
       <TextField
+        icon="ticket-confirmation-outline"
         label="Invitation code"
         value={code}
         onChangeText={(text) => {

@@ -1,6 +1,6 @@
 {
   "name": "splitify",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Private expense splitting for roommates and small groups (INR).",
   "license": "Apache-2.0",
@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",
+    "@react-native-vector-icons/material-design-icons": "14.0.3",
     "@supabase/supabase-js": "2.121.0",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
@@ -39,9 +40,9 @@
     "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
-    "lucide-react-native": "^1.98.0",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-paper": "5.15.5",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",

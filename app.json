@@ -2,21 +2,26 @@
   "expo": {
     "name": "Splitify",
     "slug": "splitify",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "scheme": "splitify",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "platforms": ["android"],
     "android": {
       "package": "io.github.lakshhchopra.splitify",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#00694A"
+      }
     },
     "plugins": [
       "expo-router",
@@ -37,10 +42,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7F8F7",
+          "backgroundColor": "#F4F7F5",
           "dark": {
-            "backgroundColor": "#0F1412"
-          }
+            "image": "./assets/logo.png",
+            "backgroundColor": "#0E1412"
+          },
+          "image": "./assets/logo.png",
+          "imageWidth": 96
         }
       ],
       [
@@ -56,6 +64,7 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

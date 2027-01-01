@@ -32,6 +32,11 @@ export function toSplit(method: SplitMethod, values: Amounts): Split {
 
 export function personName(snapshot: Snapshot, personId: string): string {
   if (personId === snapshot.me) return 'You';
+  return fullName(snapshot, personId);
+}
+
+/** The real name, also for myself. Avatars use it. */
+export function fullName(snapshot: Snapshot, personId: string): string {
   return snapshot.people.find(({ id }) => id === personId)?.name ?? 'Former member';
 }
 

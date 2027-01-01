@@ -1,4 +1,4 @@
-import { darkPalette, lightPalette, type Palette } from '../tokens';
+import { avatarColors, darkPalette, lightPalette, type Palette } from '../tokens';
 
 function luminance(hex: string): number {
   const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((start) => {
@@ -25,6 +25,9 @@ const PAIRS: [keyof Palette, keyof Palette][] = [
   ['positive', 'surface'],
   ['onPrimary', 'primary'],
   ['onDanger', 'danger'],
+  ['textMuted', 'surfaceVariant'],
+  ['onPrimaryContainer', 'primaryContainer'],
+  ['onDangerContainer', 'dangerContainer'],
 ];
 
 describe.each([
@@ -34,4 +37,8 @@ describe.each([
   test.each(PAIRS)('%s on %s meets WCAG AA', (foreground, background) => {
     expect(contrast(palette[foreground], palette[background])).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+test.each(avatarColors)('an avatar with %s and %s meets WCAG AA', (background, text) => {
+  expect(contrast(background, text)).toBeGreaterThanOrEqual(4.5);
 });

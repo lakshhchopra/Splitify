@@ -41,11 +41,14 @@ test('explains a failure', async () => {
   expect(await screen.findByText(/Google Play services is not available/)).toBeTruthy();
 });
 
-test('says nothing when the person cancels', async () => {
-  const signIn = jest.fn().mockRejectedValue(new GoogleSignInError('cancelled'));
+test('explains that a cancelled sign-in can also be a setup fault, and shows the cause', async () => {
+  const signIn = jest
+    .fn()
+    .mockRejectedValue(new GoogleSignInError('cancelled', { cause: new Error('Type: [28444]') }));
   await renderScreen({ status: 'signed_out' }, signIn);
   await press();
-  expect(screen.queryByText(/try again/i)).toBeNull();
+  expect(await screen.findByText(/not approved in Google Cloud/)).toBeTruthy();
+  expect(screen.getByText(/\[28444\]/)).toBeTruthy();
 });
 
 test('warns that another account deletes the data on the phone', async () => {

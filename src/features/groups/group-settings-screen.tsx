@@ -5,12 +5,12 @@ import { Share } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Chips, TextField, Toggle } from '@/components/form';
-import { Header, Row, Section } from '@/components/layout';
+import { Row, Section } from '@/components/layout';
 import { ReasonButton } from '@/components/reason-button';
 import { Failure } from '@/components/state-views';
 import { toIsoDate, formatDate } from '@/domain/dates';
 import type { Group, Member } from '@/domain/records';
-import { personName } from '@/domain/views';
+import { fullName, personName } from '@/domain/views';
 import { useSession } from '@/features/auth/session-context';
 import { confirm } from '@/features/confirm';
 import { DataScreen } from '@/features/data/data-screen';
@@ -29,8 +29,7 @@ export function GroupSettingsScreen() {
   const requests = members.filter((m) => m.status === 'pending_approval');
 
   return (
-    <DataScreen>
-      <Header title={group.name} />
+    <DataScreen title={group.name}>
       {group.description !== '' && <AppText color="textMuted">{group.description}</AppText>}
       {can('A15') &&
         requests.map((member) => <JoinRequest key={member.person_id} member={member} />)}
@@ -51,7 +50,7 @@ function JoinRequest({ member }: { readonly member: Member }) {
   return (
     <Section title={`${personName(snapshot, member.person_id)} wants to join`}>
       <Failure message={failure} />
-      <Button label="Let them in" busy={busy} onPress={() => decide(true)} />
+      <Button icon="check" label="Let them in" busy={busy} onPress={() => decide(true)} />
       <Button label="Decline" variant="secondary" busy={busy} onPress={() => decide(false)} />
     </Section>
   );
@@ -73,13 +72,22 @@ function Members({ members }: { readonly members: readonly Member[] }) {
     <>
       <Section title="Members">
         {sorted.map((m) => (
-          <Row key={m.person_id} title={name(m.person_id)} value={ROLES[m.role]} />
+          <Row
+            key={m.person_id}
+            person={{ id: m.person_id, name: fullName(snapshot, m.person_id) }}
+            title={name(m.person_id)}
+            value={ROLES[m.role]}
+          />
         ))}
       </Section>
       {manageable.length > 0 && (
         <Chips
           label="Manage a member"
-          options={manageable.map((m) => ({ value: m.person_id, label: name(m.person_id) }))}
+          options={manageable.map((m) => ({
+            value: m.person_id,
+            label: name(m.person_id),
+            personId: m.person_id,
+          }))}
           selected={selected === null ? [] : [selected]}
           onPress={(id) => setSelected(id === selected ? null : id)}
         />
@@ -149,6 +157,7 @@ function ManageMember({ member }: { readonly member: Member }) {
           </>
         ))}
       <ReasonButton
+        icon="account-remove-outline"
         label={`Remove ${name}`}
         busy={busy}
         onConfirm={(reason) => void run('remove_member', { ...target, reason })}
@@ -161,8 +170,8 @@ function ManageMember({ member }: { readonly member: Member }) {
 }
 
 const WAYS = [
-  { value: 'code', label: 'With a code' },
-  { value: 'email', label: 'By Google email' },
+  { value: 'code', label: 'With a code', icon: 'ticket-confirmation-outline' },
+  { value: 'email', label: 'By Google email', icon: 'email-outline' },
 ] as const;
 
 function Invitations({ groupId }: { readonly groupId: string }) {
@@ -218,6 +227,7 @@ function Invitations({ groupId }: { readonly groupId: string }) {
             Works for 5 people and 7 days. Share it now: it is not shown again.
           </AppText>
           <Button
+            icon="share-variant-outline"
             label="Share code"
             variant="secondary"
             onPress={() =>
@@ -247,6 +257,8 @@ function OpenInvitation({ id, expires_at: expires, max_uses: max, uses }: OpenIn
   return (
     <>
       <Row
+        icon={max === 1 ? 'email-outline' : 'ticket-confirmation-outline'}
+        tone="neutral"
         title={max === 1 ? 'Email invitation' : `Code, used ${uses} of ${max} times`}
         subtitle={`Ends on ${formatDate(toIsoDate(Date.parse(expires)))}`}
       />
@@ -329,13 +341,20 @@ function Leave() {
       <Failure message={failure} />
       {can('A13') ? (
         <Button
+          icon="archive-outline"
           label={archived ? 'Open the group again' : 'Archive group'}
           variant="secondary"
           busy={busy}
           onPress={() => void archive()}
         />
       ) : (
-        <Button label="Leave group" variant="secondary" busy={busy} onPress={() => void leave()} />
+        <Button
+          label="Leave group"
+          icon="exit-to-app"
+          variant="secondary"
+          busy={busy}
+          onPress={() => void leave()}
+        />
       )}
     </>
   );

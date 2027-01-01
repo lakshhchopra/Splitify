@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Chips } from '@/components/form';
-import { Header } from '@/components/layout';
+import { EmptyState } from '@/components/layout';
 import { Screen } from '@/components/screen';
 import { Failure } from '@/components/state-views';
 import { useGoBack } from '@/components/use-go-back';
@@ -30,14 +30,21 @@ export function SettleScreen() {
   const chosen = open.find(({ id }) => id === selected);
 
   return (
-    <Screen>
-      <Header title={`Payment in ${group.name}`} />
+    <Screen title={`Payment in ${group.name}`}>
       {open.length === 0 ? (
-        <AppText color="textMuted">You are settled with everyone in this group.</AppText>
+        <EmptyState
+          icon="check-circle-outline"
+          title="All settled"
+          message="You are settled with everyone in this group."
+        />
       ) : (
         <Chips
           label="Between you and"
-          options={open.map(({ id }) => ({ value: id, label: personName(snapshot, id) }))}
+          options={open.map(({ id }) => ({
+            value: id,
+            label: personName(snapshot, id),
+            personId: id,
+          }))}
           selected={selected === null ? [] : [selected]}
           onPress={setSelected}
         />
@@ -78,7 +85,7 @@ function PaymentForm({ person, owesMe }: { readonly person: string; readonly owe
       </AppText>
       {fields}
       <Failure message={failure} />
-      <Button label="Save payment" busy={busy} onPress={() => void save()} />
+      <Button icon="check" label="Save payment" busy={busy} onPress={() => void save()} />
       <AppText variant="caption" color="textMuted">
         This app only keeps the record. Send the money yourself, for example with a UPI app.
       </AppText>

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { AmountField, Chips, DateField, TextField } from '@/components/form';
-import { Header } from '@/components/layout';
 import { Screen } from '@/components/screen';
 import { Failure } from '@/components/state-views';
 import { useGoBack } from '@/components/use-go-back';
@@ -15,13 +14,13 @@ import { activeMembers, personName } from '@/domain/views';
 import { confirm } from '@/features/confirm';
 import { MissingScreen } from '@/features/data/missing-screen';
 import { useCommand } from '@/features/data/use-command';
-import { CATEGORY_OPTIONS } from '@/features/expenses/expense-form-screen';
+import { CATEGORY_OPTIONS } from '@/features/category-icons';
 import { SplitEditor, draftFromValues, readSplit } from '@/features/expenses/split-editor';
 import { useGroup } from '@/features/groups/use-group';
 
 const MODES = [
-  { value: 'fixed', label: 'Same every month' },
-  { value: 'variable', label: 'Different every month' },
+  { value: 'fixed', label: 'Same every month', icon: 'equal' },
+  { value: 'variable', label: 'Different every month', icon: 'chart-line-variant' },
 ] as const;
 
 /** Without a known amount, only these methods can describe a split. */
@@ -108,8 +107,7 @@ function BillForm({ template }: { readonly template?: Template }) {
   };
 
   return (
-    <Screen>
-      <Header title={template ? template.name : 'New monthly bill'} />
+    <Screen title={template ? template.name : 'New monthly bill'}>
       <TextField
         label="Name"
         placeholder="For example Rent"
@@ -136,7 +134,7 @@ function BillForm({ template }: { readonly template?: Template }) {
       {!template && <DateField label="Starts on" value={startsOn} onChange={setStartsOn} />}
       <Chips
         label="Paid by"
-        options={people.map(({ id, name: label }) => ({ value: id, label }))}
+        options={people.map(({ id, name: label }) => ({ value: id, label, personId: id }))}
         selected={[payer]}
         onPress={setPayer}
       />
@@ -154,7 +152,7 @@ function BillForm({ template }: { readonly template?: Template }) {
         onPress={setCategory}
       />
       <Failure message={failure} />
-      <Button label="Save bill" busy={busy} onPress={() => void save()} />
+      <Button icon="check" label="Save bill" busy={busy} onPress={() => void save()} />
       {template && <BillState template={template} />}
     </Screen>
   );

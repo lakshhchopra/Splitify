@@ -20,3 +20,21 @@ export function formatTime(timestamp: string): string {
     minute: '2-digit',
   });
 }
+
+/** My balance with a whole group. */
+export function describePosition(amount: Paise): { value: string; valueColor: keyof Palette } {
+  if (amount === 0) return { value: 'Settled', valueColor: 'textMuted' };
+  return amount > 0
+    ? { value: `You are owed ${rupees(amount)}`, valueColor: 'positive' }
+    : { value: `You owe ${rupees(amount)}`, valueColor: 'danger' };
+}
+
+/** For example "Fri, 1 Jan". The calendar day in India. */
+export function formatDay(timestamp: string): string {
+  return new Date(timestamp).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+}

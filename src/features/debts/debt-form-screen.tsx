@@ -3,8 +3,8 @@ import { useState } from 'react';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { AmountField, Chips, DateField, TextField } from '@/components/form';
-import { Header } from '@/components/layout';
+import { Chips, DateField, LargeAmountField, TextField } from '@/components/form';
+import { Notice } from '@/components/layout';
 import { Screen } from '@/components/screen';
 import { Failure } from '@/components/state-views';
 import { useGoBack } from '@/components/use-go-back';
@@ -14,11 +14,11 @@ import type { Category, Debt } from '@/domain/records';
 import { personName } from '@/domain/views';
 import { useSnapshot } from '@/features/data/data-context';
 import { useCommand } from '@/features/data/use-command';
-import { CATEGORY_OPTIONS } from '@/features/expenses/expense-form-screen';
+import { CATEGORY_OPTIONS } from '@/features/category-icons';
 
 const DIRECTIONS = [
-  { value: 'lent', label: 'They owe me' },
-  { value: 'borrowed', label: 'I owe them' },
+  { value: 'lent', label: 'They owe me', icon: 'arrow-bottom-left' },
+  { value: 'borrowed', label: 'I owe them', icon: 'arrow-top-right' },
 ] as const;
 const KINDS = [
   { value: 'loan', label: 'Money was lent' },
@@ -68,18 +68,21 @@ export function DebtFormScreen() {
   };
 
   return (
-    <Screen>
-      <Header title="Personal debt" />
-      <AppText color="textMuted">
+    <Screen title="Personal debt">
+      <Notice icon="lock-outline">
         Only you and the other person can see this. It is not part of any group.
-      </AppText>
+      </Notice>
       {people.size === 0 ? (
         <AppText>You can add a personal debt with someone who is in a group with you.</AppText>
       ) : (
         <>
           <Chips
             label="With"
-            options={[...people].map((id) => ({ value: id, label: personName(snapshot, id) }))}
+            options={[...people].map((id) => ({
+              value: id,
+              label: personName(snapshot, id),
+              personId: id,
+            }))}
             selected={person === null ? [] : [person]}
             onPress={setPerson}
           />
@@ -89,7 +92,7 @@ export function DebtFormScreen() {
             selected={[direction]}
             onPress={setDirection}
           />
-          <AmountField label="Amount (₹)" value={amount} onChangeText={setAmount} />
+          <LargeAmountField label="Amount (₹)" value={amount} onChangeText={setAmount} />
           <TextField
             label="What is it for?"
             value={description}
@@ -107,7 +110,7 @@ export function DebtFormScreen() {
           )}
           <DateField label="Date" value={date} onChange={setDate} />
           <Failure message={failure} />
-          <Button label="Save debt" busy={busy} onPress={() => void save()} />
+          <Button icon="check" label="Save debt" busy={busy} onPress={() => void save()} />
         </>
       )}
     </Screen>

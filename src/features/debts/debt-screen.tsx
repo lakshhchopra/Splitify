@@ -2,7 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Header, Row, Section } from '@/components/layout';
+import { Hero } from '@/components/hero';
+import { Row, Section } from '@/components/layout';
 import { ReasonButton } from '@/components/reason-button';
 import { Failure } from '@/components/state-views';
 import { formatDate } from '@/domain/dates';
@@ -13,7 +14,7 @@ import { DataScreen } from '@/features/data/data-screen';
 import { MissingScreen } from '@/features/data/missing-screen';
 import { useCommand } from '@/features/data/use-command';
 import { rupees } from '@/features/format';
-import { usePaymentFields } from '@/features/payments/payment-fields';
+import { METHOD_ICONS, usePaymentFields } from '@/features/payments/payment-fields';
 
 export function DebtScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -26,20 +27,23 @@ export function DebtScreen() {
   const name = (person: string) => personName(snapshot, person);
 
   return (
-    <DataScreen>
-      <Header title={debt.description} />
-      <AppText>{`${name(debt.borrower_id)} → ${name(debt.lender_id)}`}</AppText>
-      <AppText variant="title">{rupees(left)}</AppText>
-      <AppText color="textMuted">
-        {debt.cancelled
-          ? 'This debt was cancelled.'
-          : `left of ${rupees(debt.principal_minor)}, since ${formatDate(debt.occurred_on)}`}
-      </AppText>
+    <DataScreen title={debt.description}>
+      <Hero
+        icon="account-cash-outline"
+        label={`${name(debt.borrower_id)} → ${name(debt.lender_id)}`}
+        value={rupees(left)}
+        note={
+          debt.cancelled
+            ? 'This debt was cancelled.'
+            : `left of ${rupees(debt.principal_minor)}, since ${formatDate(debt.occurred_on)}`
+        }
+      />
       {payments.length > 0 && (
         <Section title="Payments">
           {payments.map((payment) => (
             <Row
               key={payment.id}
+              icon={METHOD_ICONS[payment.method]}
               title={formatDate(payment.occurred_on)}
               value={rupees(payment.amount_minor)}
               href={`/payment/${payment.id}`}
@@ -51,6 +55,7 @@ export function DebtScreen() {
       <Failure message={failure} />
       {debt.created_by === snapshot.me && !debt.cancelled && left === debt.principal_minor && (
         <ReasonButton
+          icon="close-circle-outline"
           label="Cancel this debt"
           busy={busy}
           onConfirm={(reason) => void run('cancel_debt', { debt_id: debt.id, reason })}
@@ -77,7 +82,7 @@ function RepaymentForm({ debt, left }: { readonly debt: Debt; readonly left: num
     <Section title="Record a payment">
       {fields}
       <Failure message={failure} />
-      <Button label="Save payment" busy={busy} onPress={save} />
+      <Button icon="check" label="Save payment" busy={busy} onPress={save} />
     </Section>
   );
 }

@@ -1,19 +1,20 @@
 import { Tabs } from 'expo-router';
-import Activity from 'lucide-react-native/icons/activity';
-import CirclePlus from 'lucide-react-native/icons/circle-plus';
-import House from 'lucide-react-native/icons/house';
-import User from 'lucide-react-native/icons/user';
-import Users from 'lucide-react-native/icons/users';
 
+import { Icon, type IconName } from '@/components/icon';
 import { usePalette } from '@/theme/use-palette';
 
-const TABS = [
-  { name: 'index', title: 'Home', Icon: House },
-  { name: 'groups', title: 'Groups', Icon: Users },
-  { name: 'add', title: 'Add', Icon: CirclePlus },
-  { name: 'activity', title: 'Activity', Icon: Activity },
-  { name: 'profile', title: 'Profile', Icon: User },
-] as const;
+const TABS: readonly { name: string; title: string; icon: IconName; activeIcon: IconName }[] = [
+  { name: 'index', title: 'Home', icon: 'home-outline', activeIcon: 'home' },
+  {
+    name: 'groups',
+    title: 'Groups',
+    icon: 'account-group-outline',
+    activeIcon: 'account-group',
+  },
+  { name: 'add', title: 'Add', icon: 'plus-circle-outline', activeIcon: 'plus-circle' },
+  { name: 'activity', title: 'Activity', icon: 'bell-outline', activeIcon: 'bell' },
+  { name: 'profile', title: 'Profile', icon: 'account-outline', activeIcon: 'account' },
+];
 
 export default function TabsLayout() {
   const palette = usePalette();
@@ -23,14 +24,23 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: palette.primary,
         tabBarInactiveTintColor: palette.textMuted,
-        tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.border },
+        tabBarStyle: { backgroundColor: palette.surface, borderTopWidth: 0, elevation: 8 },
       }}
     >
-      {TABS.map(({ name, title, Icon }) => (
+      {TABS.map(({ name, title, icon, activeIcon }) => (
         <Tabs.Screen
           key={name}
           name={name}
-          options={{ title, tabBarIcon: ({ color, size }) => <Icon color={color} size={size} /> }}
+          options={{
+            title,
+            tabBarIcon: ({ focused }) => (
+              <Icon
+                name={focused ? activeIcon : icon}
+                color={focused ? 'primary' : 'textMuted'}
+                size={26}
+              />
+            ),
+          }}
         />
       ))}
     </Tabs>

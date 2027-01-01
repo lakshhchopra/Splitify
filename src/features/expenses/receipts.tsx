@@ -69,12 +69,14 @@ export function Receipts({
       {context.can('A3') && receipts.length < MAX_RECEIPTS && (
         <>
           <Button
+            icon="camera-outline"
             label="Take a photo"
             variant="secondary"
             busy={busy}
             onPress={() => void add('camera')}
           />
           <Button
+            icon="image-outline"
             label="Choose a photo"
             variant="secondary"
             busy={busy}
@@ -113,6 +115,7 @@ function Receipt({ receipt }: { readonly receipt: Attachment }) {
       <AppText>{`Added by ${personName(snapshot, receipt.uploaded_by)}`}</AppText>
       {url === null ? (
         <Button
+          icon="eye-outline"
           label="Show receipt"
           variant="secondary"
           busy={busy}
@@ -131,6 +134,7 @@ function Receipt({ receipt }: { readonly receipt: Attachment }) {
       <Failure message={failure} />
       {canDelete && (
         <Button
+          icon="delete-outline"
           label="Delete receipt"
           variant="secondary"
           busy={busy}

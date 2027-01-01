@@ -1,6 +1,6 @@
-import { AppText } from '@/components/app-text';
 import { Chips, TextField } from '@/components/form';
-import { Row, Section } from '@/components/layout';
+import type { IconName } from '@/components/icon';
+import { Notice, Row, Section } from '@/components/layout';
 import type { Paise } from '@/domain/accounting';
 import { parseSplit, previewShares, splitValueText, type Parsed } from '@/domain/entry';
 import { SPLIT_METHODS, type SplitMethod } from '@/domain/records';
@@ -19,6 +19,14 @@ const METHOD_LABELS: Record<SplitMethod, string> = {
   percentage: 'Percentages',
   shares: 'Shares',
   custom: 'Equal, with adjustments',
+};
+
+const METHOD_ICONS: Record<SplitMethod, IconName> = {
+  equal: 'equal',
+  exact: 'currency-inr',
+  percentage: 'percent-outline',
+  shares: 'chart-pie',
+  custom: 'plus-minus-variant',
 };
 
 const VALUE_LABELS: Record<Exclude<SplitMethod, 'equal'>, string> = {
@@ -82,13 +90,17 @@ export function SplitEditor({
       <Chips
         multiple
         label="Who took part"
-        options={people.map(({ id, name }) => ({ value: id, label: name }))}
+        options={people.map(({ id, name }) => ({ value: id, label: name, personId: id }))}
         selected={participants}
         onPress={toggle}
       />
       <Chips
         label="Split"
-        options={methods.map((value) => ({ value, label: METHOD_LABELS[value] }))}
+        options={methods.map((value) => ({
+          value,
+          label: METHOD_LABELS[value],
+          icon: METHOD_ICONS[value],
+        }))}
         selected={[method]}
         onPress={changeMethod}
       />
@@ -105,14 +117,21 @@ export function SplitEditor({
               onChangeText={(text) => onChange({ ...draft, texts: { ...texts, [id]: text } })}
             />
           ))}
-      {!values.ok && <AppText color="textMuted">{values.message}</AppText>}
-      {shares !== null && !shares.ok && <AppText color="textMuted">{shares.message}</AppText>}
+      {!values.ok && <Notice icon="information-outline">{values.message}</Notice>}
+      {shares !== null && !shares.ok && (
+        <Notice icon="information-outline">{shares.message}</Notice>
+      )}
       {shares !== null && shares.ok && (
         <Section title="Each person pays">
           {people
             .filter(({ id }) => shares.value.has(id))
             .map(({ id, name }) => (
-              <Row key={id} title={name} value={rupees(shares.value.get(id) ?? 0)} />
+              <Row
+                key={id}
+                person={{ id, name }}
+                title={name}
+                value={rupees(shares.value.get(id) ?? 0)}
+              />
             ))}
         </Section>
       )}

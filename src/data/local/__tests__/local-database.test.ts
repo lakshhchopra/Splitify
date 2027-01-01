@@ -33,7 +33,9 @@ function setUp(cipherVersion: string | null = '4.6.1') {
 
 beforeEach(() => {
   jest.resetAllMocks();
-  remove.mockRejectedValue(Object.assign(new Error('missing'), { code: 'ERR_DATABASE_NOT_FOUND' }));
+  remove.mockRejectedValue(
+    Object.assign(new Error("Database 'splitify.db' not found"), { code: 'ERR_A' }),
+  );
 });
 
 test('sets the key before any other statement, and opens the file once', async () => {

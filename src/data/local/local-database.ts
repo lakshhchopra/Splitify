@@ -20,8 +20,8 @@ async function deleteDatabaseIfPresent(name: string): Promise<void> {
   try {
     await deleteDatabaseAsync(name);
   } catch (error) {
-    const missing =
-      error instanceof Error && 'code' in error && error.code === 'ERR_DATABASE_NOT_FOUND';
+    // Release builds shorten class names, and the error code comes from one. The text is stable.
+    const missing = error instanceof Error && /Database '.*' not found/.test(error.message);
     if (!missing) throw error;
   }
 }

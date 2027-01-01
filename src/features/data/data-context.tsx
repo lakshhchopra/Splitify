@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 
+import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { LoadingView, MessageView } from '@/components/state-views';
 import { AppOutdatedError } from '@/data/local/migrations';
@@ -39,7 +40,7 @@ interface DataProviderProps {
   readonly children: ReactNode;
 }
 
-type OpenState = SyncEngine | 'opening' | 'outdated' | 'failed';
+type OpenState = SyncEngine | 'opening' | 'outdated' | { readonly failure: string };
 
 /** Opens the signed-in person's encrypted database and keeps it up to date. */
 export function DataProvider({ services, userId, onReset, children }: DataProviderProps) {
@@ -56,7 +57,8 @@ export function DataProvider({ services, userId, onReset, children }: DataProvid
         else void engine.stop();
       },
       (error: unknown) =>
-        active && setState(error instanceof AppOutdatedError ? 'outdated' : 'failed'),
+        active &&
+        setState(error instanceof AppOutdatedError ? 'outdated' : { failure: String(error) }),
     );
     return () => {
       active = false;
@@ -71,12 +73,15 @@ export function DataProvider({ services, userId, onReset, children }: DataProvid
 
   if (state === 'opening') return <LoadingView label="Opening your data" />;
   if (state === 'outdated') return <UpdateNeeded />;
-  if (state === 'failed') {
+  if ('failure' in state) {
     return (
       <MessageView
         title="Your data could not be opened"
         message="The encrypted data on this phone could not be read. Try again. If this keeps happening, delete the data on this phone and sign in again."
       >
+        <AppText variant="caption" color="textMuted">
+          {state.failure}
+        </AppText>
         <Button
           label="Try again"
           onPress={() => {

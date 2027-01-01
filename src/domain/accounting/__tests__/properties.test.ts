@@ -38,8 +38,8 @@ const expense = fc
 
 beforeAll(() => fc.configureGlobal({ numRuns: 1_000 }));
 
-test('allocation is exact, fair and independent of input order', () => {
-  fc.assert(
+test('allocation is exact, fair and independent of input order', async () => {
+  await fc.assert(
     fc.property(fc.integer({ min: 0, max: MAX_PAISE }), weights, (total, entries) => {
       const parts = allocate(total, new Map(entries));
       const weightTotal = sum(entries.map(([, weight]) => weight));
@@ -53,8 +53,8 @@ test('allocation is exact, fair and independent of input order', () => {
   );
 });
 
-test('attribution pays each creditor exactly and never exceeds a debt', () => {
-  fc.assert(
+test('attribution pays each creditor exactly and never exceeds a debt', async () => {
+  await fc.assert(
     fc.property(expense, ({ paid, shares }) => {
       const nets = computeNets(paid, shares);
       const transfers = attribute(nets);
@@ -69,8 +69,8 @@ test('attribution pays each creditor exactly and never exceeds a debt', () => {
   );
 });
 
-test('positions add up to zero, and reversing every row restores zero', () => {
-  fc.assert(
+test('positions add up to zero, and reversing every row restores zero', async () => {
+  await fc.assert(
     fc.property(fc.array(expense, { maxLength: 12 }), (rows) => {
       const balances = PairBalances.fromRows(rows);
       expect(sumAmounts(balances.positions())).toBe(0);
@@ -83,8 +83,8 @@ test('positions add up to zero, and reversing every row restores zero', () => {
   );
 });
 
-test('the suggested payments clear every position in fewer payments than people', () => {
-  fc.assert(
+test('the suggested payments clear every position in fewer payments than people', async () => {
+  await fc.assert(
     fc.property(fc.array(expense, { minLength: 1, maxLength: 12 }), (rows) => {
       const positions = PairBalances.fromRows(rows).positions();
       const remaining = new Map(positions);
@@ -100,8 +100,8 @@ test('the suggested payments clear every position in fewer payments than people'
   );
 });
 
-test('formatted money can be typed back in', () => {
-  fc.assert(
+test('formatted money can be typed back in', async () => {
+  await fc.assert(
     fc.property(paise, (amount) => {
       expect(parseInrToPaise(formatPaise(amount))).toEqual({ ok: true, paise: amount });
     }),

@@ -23,6 +23,12 @@ module.exports = defineConfig([
     rules: { 'no-console': 'error' },
   },
   {
+    // A promise that nobody waits for hides failures, above all in tests.
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
+  {
     files: ['src/domain/**/*.ts'],
     rules: {
       'no-restricted-imports': [

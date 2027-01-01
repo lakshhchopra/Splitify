@@ -6,9 +6,7 @@
     "scheme": "splitify",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "platforms": [
-      "android"
-    ],
+    "platforms": ["android"],
     "android": {
       "package": "io.github.lakshhchopra.splitify",
       "versionCode": 2,

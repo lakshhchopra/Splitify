@@ -27,6 +27,7 @@ GoogleService-Info.plist
 # Supabase local state
 supabase/.branches/
 supabase/.temp/
+supabase.env
 
 # Backups and exports contain financial data
 *.dump

@@ -27,7 +27,7 @@ function requestIdToken(config: AppConfig): Promise<GoogleIdentityToken> {
   // See the matching branch in the auth gateway.
   if (process.env.EXPO_PUBLIC_E2E === '1') {
     return Promise.resolve({
-      idToken: process.env.EXPO_PUBLIC_E2E_EMAIL ?? '',
+      idToken: process.env.EXPO_PUBLIC_E2E_EMAIL ?? 'e2e-sign-in',
       rawNonce: process.env.EXPO_PUBLIC_E2E_PASSWORD ?? '',
     });
   }

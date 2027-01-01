@@ -27,3 +27,13 @@ for architecture in ${architectures//,/ }; do
   fi
   rm smoke/libexpo-sqlite.so
 done
+
+# The test sign-in must never reach people.
+if [ "${EXPO_PUBLIC_E2E:-0}" != 1 ]; then
+  unzip -p "$apk" assets/index.android.bundle > smoke/bundle
+  if ! grep -qa 'Continue with Google' smoke/bundle || grep -qa 'e2e-sign-in' smoke/bundle; then
+    echo '::error::The app contains the test sign-in, or its code could not be checked'
+    exit 1
+  fi
+  rm smoke/bundle
+fi

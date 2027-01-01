@@ -1,10 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
 
 import type { PGlite } from '@electric-sql/pglite';
 
-import { migrate } from '@/data/local/migrations';
-import { Replica, type SqlDatabase } from '@/data/local/replica';
+import { Replica } from '@/data/local/replica';
 import { RemoteError, type RemoteApi } from '@/data/remote/remote-api';
 import { groupChangesSchema, overviewSchema } from '@/domain/records';
 import {
@@ -17,21 +15,10 @@ import {
 } from '@/domain/views';
 
 import { createDatabase, createGroup, createUser, expense, today, type TestUser } from './database';
+import { openPhoneDatabase } from './phone-database';
 import { SyncEngine } from '@/data/sync/sync-engine';
 
 /** Two or more phones, each with a real SQLite file, against the real server SQL. */
-
-async function openPhoneDatabase(): Promise<SqlDatabase> {
-  const database = new DatabaseSync(':memory:');
-  const db: SqlDatabase = {
-    execAsync: async (sql) => database.exec(sql),
-    runAsync: async (sql, params) => database.prepare(sql).run(...params),
-    getAllAsync: async <T>(sql: string) => database.prepare(sql).all() as T[],
-    getFirstAsync: async <T>(sql: string) => (database.prepare(sql).get() as T) ?? null,
-  };
-  await migrate(db);
-  return db;
-}
 
 class Phone {
   online = true;

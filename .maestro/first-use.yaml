@@ -1,0 +1,48 @@
+# A new person signs in, creates a group, and adds an expense with a split.
+appId: io.github.lakshhchopra.splitify
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Continue with Google'
+    timeout: 60000
+- tapOn: 'Continue with Google'
+- extendedWaitUntil:
+    visible: 'Welcome to Splitify'
+    timeout: 60000
+- takeScreenshot: onboarding
+- scrollUntilVisible:
+    element: 'Create my account'
+- tapOn: 'I am 18 or older.*'
+- tapOn: 'Create my account'
+- extendedWaitUntil:
+    visible: 'Create a group'
+    timeout: 30000
+- tapOn: 'Create a group'
+- tapOn: 'For example Flat 302'
+- inputText: 'Flat 302'
+- hideKeyboard
+- tapOn: 'Create group'
+- extendedWaitUntil:
+    visible: 'Add expense'
+    timeout: 30000
+- tapOn: 'Add expense'
+- tapOn: '0.00'
+- inputText: '1000.01'
+- tapOn: 'For example Dinner'
+- inputText: 'Dinner'
+- hideKeyboard
+- assertVisible: 'Each person pays'
+- takeScreenshot: expense-form
+- scrollUntilVisible:
+    element: 'Save'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: '₹1,000.01'
+    timeout: 30000
+- takeScreenshot: group
+- tapOn: 'Dinner'
+- extendedWaitUntil:
+    visible: 'Edit expense'
+    timeout: 10000
+- takeScreenshot: expense

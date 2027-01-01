@@ -32,3 +32,12 @@ export function MessageView({ title, message, children }: MessageViewProps) {
     </Screen>
   );
 }
+
+export function Failure({ message }: { readonly message: string | null }) {
+  if (message === null) return null;
+  return (
+    <AppText accessibilityLiveRegion="assertive" color="danger">
+      {message}
+    </AppText>
+  );
+}

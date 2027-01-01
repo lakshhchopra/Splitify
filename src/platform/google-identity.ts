@@ -50,3 +50,7 @@ export async function requestGoogleIdToken(webClientId: string): Promise<GoogleI
 export async function clearGoogleCredentialState(): Promise<void> {
   await GoogleIdentity?.clearCredentialState();
 }
+
+export function newId(): string {
+  return Crypto.randomUUID();
+}

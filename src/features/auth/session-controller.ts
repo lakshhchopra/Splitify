@@ -47,6 +47,9 @@ export interface SessionDependencies {
 export type SignOutResult =
   { readonly done: true } | { readonly done: false; readonly unsent: number };
 
+/** Someone confirmed a sensitive action with a different Google account. */
+export class WrongAccountError extends Error {}
+
 /** The last person who used this device. It outlives the session, so local data can be matched. */
 const LAST_USER_KEY = 'splitify.last-user';
 /** Set while local data is being deleted, so that an interrupted deletion is finished later. */
@@ -92,6 +95,17 @@ export class SessionController {
       throw error;
     }
     this.setState({ status: 'authenticated', user });
+  }
+
+  /** Signs the same person in again, because sensitive actions need a recent sign-in. */
+  async confirmIdentity(): Promise<void> {
+    if (this.state.status !== 'authenticated') return;
+    const { user } = this.state;
+    const confirmed = await this.deps.auth.signIn(await this.deps.requestIdToken());
+    if (confirmed.id === user.id) return;
+    // Ends the other person's session. The local data stays for its owner.
+    await this.deps.auth.signOut();
+    throw new WrongAccountError();
   }
 
   /** Refuses while unsent items exist, unless the person has agreed to discard them. */

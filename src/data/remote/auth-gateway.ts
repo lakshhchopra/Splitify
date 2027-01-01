@@ -1,9 +1,7 @@
-import { createClient, isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
 import type { AuthGateway, RestoreResult, SessionUser } from '@/features/auth/session-controller';
-import type { AppConfig } from '@/platform/config';
-import type { KeyValueStore } from '@/platform/secure-storage';
 
 /** Opening the app without a connection must not wait for the token refresh to give up. */
 const RESTORE_TIMEOUT_MS = 4_000;
@@ -18,17 +16,7 @@ function toSessionUser(user: User): SessionUser {
   };
 }
 
-export function createAuthGateway(config: AppConfig, storage: KeyValueStore): AuthGateway {
-  const { auth } = createClient(config.supabaseUrl, config.supabasePublishableKey, {
-    auth: {
-      storage,
-      storageKey: 'splitify.session',
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-    },
-  });
-
+export function createAuthGateway({ auth }: SupabaseClient): AuthGateway {
   AppState.addEventListener('change', (state) => {
     if (state === 'active') void auth.startAutoRefresh();
     else void auth.stopAutoRefresh();
@@ -52,6 +40,12 @@ export function createAuthGateway(config: AppConfig, storage: KeyValueStore): Au
     },
 
     async signIn({ idToken, rawNonce }): Promise<SessionUser> {
+      // Automated tests cannot use a Google account. This branch is removed from every other build.
+      if (process.env.EXPO_PUBLIC_E2E === '1') {
+        const test = await auth.signInWithPassword({ email: idToken, password: rawNonce });
+        if (test.error) throw test.error;
+        return toSessionUser(test.data.user);
+      }
       const { data, error } = await auth.signInWithIdToken({
         provider: 'google',
         token: idToken,

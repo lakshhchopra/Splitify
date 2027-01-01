@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const configSchema = z.object({
-  supabaseUrl: z.url({ protocol: /^https$/ }),
+  supabaseUrl: z.url({ protocol: process.env.EXPO_PUBLIC_E2E === '1' ? /^https?$/ : /^https$/ }),
   supabasePublishableKey: z
     .string()
     .min(1)

@@ -1,21 +1,17 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { confirm } from '@/features/confirm';
+
 import { useSession } from './session-context';
 
 function confirmDiscard(unsent: number): Promise<boolean> {
   const items = unsent === 1 ? '1 item has' : `${unsent} items have`;
-  return new Promise((resolve) => {
-    Alert.alert(
-      'Discard unsent items?',
-      `${items} not been sent yet. Signing out deletes them from this phone.`,
-      [
-        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-        { text: 'Discard and sign out', style: 'destructive', onPress: () => resolve(true) },
-      ],
-      { cancelable: true, onDismiss: () => resolve(false) },
-    );
-  });
+  return confirm(
+    'Discard unsent items?',
+    `${items} not been sent yet. Signing out deletes them from this phone.`,
+    'Discard and sign out',
+  );
 }
 
 /** Signs out, asking first when items on this phone have not reached the server. */

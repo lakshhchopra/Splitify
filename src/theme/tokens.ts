@@ -8,6 +8,8 @@ export interface Palette {
   readonly onPrimary: string;
   readonly danger: string;
   readonly onDanger: string;
+  /** Money that others owe you. */
+  readonly positive: string;
 }
 
 /** Every text and background pair meets WCAG AA. A test checks this. */
@@ -21,6 +23,7 @@ export const lightPalette: Palette = {
   onPrimary: '#FFFFFF',
   danger: '#B3261E',
   onDanger: '#FFFFFF',
+  positive: '#0B6B4B',
 };
 
 export const darkPalette: Palette = {
@@ -33,6 +36,7 @@ export const darkPalette: Palette = {
   onPrimary: '#06261A',
   danger: '#FFB4AB',
   onDanger: '#4A0905',
+  positive: '#6FD6AC',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;

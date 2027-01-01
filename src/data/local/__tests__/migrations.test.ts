@@ -1,9 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-import { getTableConfig } from 'drizzle-orm/sqlite-core';
-
 import { AppOutdatedError, migrate, MIGRATIONS, type SqlConnection } from '../migrations';
-import { outbox } from '../schema';
 
 function openMemory(): { database: DatabaseSync; connection: SqlConnection } {
   const database = new DatabaseSync(':memory:');
@@ -26,19 +23,15 @@ test('migrates a new database once', async () => {
   expect(version(database)).toBe(MIGRATIONS.length);
 });
 
-test('the migrated tables match the Drizzle schema', async () => {
+test('upgrades the first released version and keeps unsent items', async () => {
   const { database, connection } = openMemory();
+  await migrate(connection, MIGRATIONS.slice(0, 1));
+  database.exec(`INSERT INTO outbox (op_id, op_type, person_id, payload_json, payload_hash, created_at)
+    VALUES ('1', 'create_expense', 'me', '{}', 'hash', 1)`);
   await migrate(connection);
-  const { name, columns } = getTableConfig(outbox);
-  const actual = database.prepare(`PRAGMA table_info(${name})`).all();
-  expect(actual.map((column) => [column.name, column.type, column.notnull, column.pk])).toEqual(
-    columns.map((column) => [
-      column.name,
-      column.getSQLType().toUpperCase(),
-      Number(column.notNull),
-      Number(column.primary),
-    ]),
-  );
+  expect(database.prepare('SELECT op_id, last_error_detail FROM outbox').all()).toEqual([
+    { op_id: '1', last_error_detail: null },
+  ]);
 });
 
 test('rolls back a failed migration completely', async () => {

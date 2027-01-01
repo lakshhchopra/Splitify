@@ -1,18 +1,12 @@
-import { notInArray } from 'drizzle-orm';
-import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 import type { KeyValueStore } from '@/platform/secure-storage';
 
 import { migrate } from './migrations';
-import * as schema from './schema';
-
-export type Database = ExpoSQLiteDatabase<typeof schema>;
 
 interface Connection {
   readonly userId: string;
   readonly client: SQLiteDatabase;
-  readonly db: Database;
 }
 
 const KEY_BYTES = 32;
@@ -42,20 +36,23 @@ export class LocalDatabase {
     private readonly randomHex: (byteCount: number) => string,
   ) {}
 
-  open(userId: string): Promise<Database> {
+  open(userId: string): Promise<SQLiteDatabase> {
     return this.enqueue(async () => {
       if (this.connection?.userId !== userId) {
         await this.closeConnection();
         this.connection = await this.connect(userId);
       }
-      return this.connection.db;
+      return this.connection.client;
     });
   }
 
   /** Items that would be lost if this user's local data were deleted now. */
   async countUnsent(userId: string): Promise<number> {
     const db = await this.open(userId);
-    return db.$count(schema.outbox, notInArray(schema.outbox.state, ['acked', 'discarded']));
+    const row = await db.getFirstAsync<{ unsent: number }>(
+      "SELECT count(*) AS unsent FROM outbox WHERE state NOT IN ('acked', 'discarded')",
+    );
+    return row?.unsent ?? 0;
   }
 
   /** Deletes the file before the key: a key without a file is harmless. Safe to repeat. */
@@ -95,7 +92,7 @@ export class LocalDatabase {
 
       await client.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
       await migrate(client);
-      return { userId, client, db: drizzle(client, { schema }) };
+      return { userId, client };
     } catch (error) {
       await client.closeAsync();
       throw error;

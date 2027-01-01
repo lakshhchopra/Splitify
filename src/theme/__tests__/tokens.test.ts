@@ -20,6 +20,9 @@ const PAIRS: [keyof Palette, keyof Palette][] = [
   ['textMuted', 'surface'],
   ['primary', 'surface'],
   ['danger', 'background'],
+  ['danger', 'surface'],
+  ['positive', 'background'],
+  ['positive', 'surface'],
   ['onPrimary', 'primary'],
   ['onDanger', 'danger'],
 ];

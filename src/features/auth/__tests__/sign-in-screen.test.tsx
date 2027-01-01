@@ -6,6 +6,11 @@ import { SessionProvider } from '../session-context';
 import type { SessionController, SessionState } from '../session-controller';
 import { SignInScreen } from '../sign-in-screen';
 
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
+
 async function renderScreen(state: SessionState, signIn = jest.fn(async () => undefined)) {
   const controller = {
     getState: () => state,

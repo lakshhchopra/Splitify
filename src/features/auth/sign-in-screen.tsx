@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { Failure } from '@/components/state-views';
 import { GoogleSignInError, type GoogleSignInFailure } from '@/platform/google-identity';
 
 import { useSession } from './session-context';
@@ -46,11 +47,7 @@ export function SignInScreen() {
         </AppText>
       )}
       <Button label="Continue with Google" busy={busy} onPress={() => void signIn()} />
-      {failure !== null && (
-        <AppText accessibilityLiveRegion="polite" color="danger">
-          {failure}
-        </AppText>
-      )}
+      <Failure message={failure} />
       <AppText variant="caption" color="textMuted">
         Your account is created the first time you sign in.
       </AppText>

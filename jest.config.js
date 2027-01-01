@@ -15,6 +15,7 @@ module.exports = {
       displayName: 'database',
       testEnvironment: 'node',
       testMatch: ['<rootDir>/supabase/tests/**/*.test.ts'],
+      moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
       transform: { '\\.[jt]s$': ['babel-jest', { presets: ['babel-preset-expo'] }] },
       transformIgnorePatterns: ['/node_modules/(?!(fast-check|pure-rand)/)'],
       collectCoverageFrom: [],

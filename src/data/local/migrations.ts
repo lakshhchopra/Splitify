@@ -5,7 +5,7 @@ export interface SqlConnection {
 
 /**
  * Forward-only migrations; the array position plus one is the schema version. Never edit or remove
- * a released entry. Keep `schema.ts` in step: a test compares the two.
+ * a released entry.
  */
 export const MIGRATIONS: readonly string[] = [
   `CREATE TABLE outbox (
@@ -24,6 +24,19 @@ export const MIGRATIONS: readonly string[] = [
     created_at INTEGER NOT NULL
   ) STRICT;
   CREATE INDEX outbox_state_created_idx ON outbox (state, created_at);`,
+
+  // `records` is a copy of server rows. `kind` names the server collection.
+  `CREATE TABLE records (
+    kind TEXT NOT NULL,
+    id TEXT NOT NULL,
+    group_id TEXT NOT NULL,
+    body TEXT NOT NULL,
+    PRIMARY KEY (kind, id)
+  ) STRICT;
+  CREATE INDEX records_group_idx ON records (group_id);
+  CREATE TABLE settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) STRICT;
+  ALTER TABLE outbox DROP COLUMN payload_hash;
+  ALTER TABLE outbox ADD COLUMN last_error_detail TEXT;`,
 ];
 
 /** The database was written by a newer version of the app, so this version must not touch it. */

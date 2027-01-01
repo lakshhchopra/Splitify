@@ -15,8 +15,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
-    "test:domain": "jest --selectProjects domain",
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
+    "test:domain": "npm test -- --selectProjects domain",
+    "test:database": "npm test -- --selectProjects database",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {
@@ -43,6 +44,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@testing-library/react-native": "^14.2.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",

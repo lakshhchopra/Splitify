@@ -11,6 +11,15 @@ module.exports = {
       collectCoverageFrom: ['src/domain/**/*.ts', '!**/index.ts', '!**/__tests__/**'],
     },
     {
+      // Runs the real migrations in an embedded PostgreSQL.
+      displayName: 'database',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/supabase/tests/**/*.test.ts'],
+      transform: { '\\.[jt]s$': ['babel-jest', { presets: ['babel-preset-expo'] }] },
+      transformIgnorePatterns: ['/node_modules/(?!(fast-check|pure-rand)/)'],
+      collectCoverageFrom: [],
+    },
+    {
       displayName: 'app',
       preset: 'jest-expo/android',
       testMatch: ['<rootDir>/src/**/*.test.{ts,tsx}'],

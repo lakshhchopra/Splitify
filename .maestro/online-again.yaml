@@ -15,9 +15,8 @@ appId: io.github.lakshhchopra.splitify
 - takeScreenshot: synced
 - pressKey: back
 - tapOn: 'Profile.*'
-- assertVisible: 'Version 0.*'
 - scrollUntilVisible:
-    element: 'Sign out'
+    element: 'Version 0.*'
 - tapOn: 'Sign out'
 - extendedWaitUntil:
     visible: 'Continue with Google'

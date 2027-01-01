@@ -4,23 +4,29 @@ Split daily bills with the people you live with. Only the people who took part i
 
 Android first, Indian rupees only, sign-in with Google.
 
-## Status
+## What it does
 
-Phase 1 (foundation) is in progress. Groups, expenses and payments are not available in the app yet.
+- Groups with an owner, admins and members. People join with a code or an invitation to their Google email address.
+- Expenses split equally, by exact amounts, percentages or shares, or equally with adjustments. Several people can pay.
+- Balances per pair of people, payments (full or partial), refunds, and suggestions for fewer payments.
+- Personal debts that only two people can see.
+- Monthly bills with a fixed amount, or an amount that is entered each month.
+- Comments, receipt photos, activity, monthly spending, and export to CSV or JSON.
+- Works without a connection: new entries wait on the phone and are sent later.
+- Nothing is overwritten: an edit or a deletion adds a correction, and everyone in the group can see it.
 
-| Part                                                         | State                                            |
-| ------------------------------------------------------------ | ------------------------------------------------ |
-| Accounting rules: splits, debts, refunds, suggested payments | Done, tested                                     |
-| Permission matrix                                            | Done, not yet enforced by a server               |
-| Sign-in gate, session handling, encrypted local database     | Built, not yet tested with a real Google account |
-| Groups, expenses, sync                                       | Not started                                      |
+The app records payments. It never moves money.
+
+## How it works
+
+Every write goes through one database function, `execute_command`. It checks the person, their role and the money rules, and it runs a repeated request only once. The app cannot write to any table directly. Each phone keeps an encrypted copy of the groups that its owner can see, and pulls only what changed.
 
 ## Set up
 
 You need Node.js 26, JDK 17 and the Android SDK. Expo Go does not work, because the app contains native code.
 
 1. Run `npm ci`.
-2. Create a Supabase project. Put your web client ID from step 3 in `supabase/config.jsonc`, then run `npx supabase config push --remote=<project ref>`. This turns on Google sign-in and turns off email sign-in.
+2. Create a Supabase project. Put your web client ID from step 3 in `supabase/config.jsonc`, then run `npx supabase config push --remote=<project ref>` and `npx supabase db push --remote=<project ref>`. The first turns on Google sign-in and turns off email sign-in. The second creates the tables and functions.
 3. In Google Cloud, create two OAuth clients:
    - a **Web application** client
    - an **Android** client with the package `io.github.lakshhchopra.splitify` and the SHA-1 fingerprint of your signing key
@@ -29,11 +35,13 @@ You need Node.js 26, JDK 17 and the Android SDK. Expo Go does not work, because 
 
 ## Commands
 
-| Command               | Purpose                                                      |
-| --------------------- | ------------------------------------------------------------ |
-| `npm run check`       | Format, lint, typecheck and tests. Run it before every push. |
-| `npm run test:domain` | Accounting and permission tests only                         |
-| `npm run android`     | Build and run on a phone or emulator                         |
+| Command                    | Purpose                                                      |
+| -------------------------- | ------------------------------------------------------------ |
+| `npm run check`            | Format, lint, typecheck and tests. Run it before every push. |
+| `npm run test:domain`      | Accounting and permission tests only                         |
+| `npm run test:database`    | Server tests in an embedded PostgreSQL                       |
+| `npm run test:integration` | Data layer against a running local Supabase (needs Docker)   |
+| `npm run android`          | Build and run on a phone or emulator                         |
 
 ## Structure
 
@@ -45,7 +53,15 @@ You need Node.js 26, JDK 17 and the Android SDK. Expo Go does not work, because 
 | `src/data/`                     | Encrypted local database and Supabase adapters                               |
 | `src/platform/`                 | Configuration, secure storage and Google sign-in                             |
 | `src/components/`, `src/theme/` | Shared interface parts and design tokens                                     |
+| `supabase/`                     | Database migrations, settings and server tests                               |
+| `.maestro/`                     | Tests that use the app on an emulator                                        |
 | `modules/google-identity/`      | Android module that requests a Google ID token with a nonce                  |
+
+## Releases
+
+1. Raise `version` and `android.versionCode` in `app.json`.
+2. Push a tag such as `v0.2.0-test.1`. GitHub builds an APK and publishes it as a pre-release.
+3. To block old versions, set `min_version_code` in `private.app_config` on the server.
 
 The `android/` folder is generated by `expo prebuild` and is not committed.
 

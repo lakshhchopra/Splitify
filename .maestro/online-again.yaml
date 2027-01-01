@@ -8,8 +8,8 @@ appId: io.github.lakshhchopra.splitify
     timeout: 60000
 - tapOn: 'Groups.*'
 - tapOn: 'Flat 302'
-- extendedWaitUntil:
-    visible: '₹50.00'
+- scrollUntilVisible:
+    element: '₹50.00'
     timeout: 60000
 - assertNotVisible: '1 not sent yet'
 - takeScreenshot: synced

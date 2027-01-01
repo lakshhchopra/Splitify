@@ -104,6 +104,8 @@ export function GroupScreen() {
 }
 
 const MAX_AVATARS = 5;
+/** A shorter list is faster to read than to search, and small phones need the space. */
+const SEARCH_FROM = 6;
 
 const styles = StyleSheet.create({
   members: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
@@ -172,7 +174,7 @@ function Expenses() {
     return [...expenses, ...payments].sort((a, b) => b.date.localeCompare(a.date));
   }, [snapshot, groupId]);
 
-  const wanted = search.trim().toLowerCase();
+  const wanted = items.length >= SEARCH_FROM ? search.trim().toLowerCase() : '';
   const found = items.filter(({ title, subtitle, keywords }) =>
     `${title} ${subtitle} ${keywords}`.toLowerCase().includes(wanted),
   );
@@ -206,7 +208,9 @@ function Expenses() {
           message="Add the first one. Only the people you choose will pay for it."
         />
       ) : (
-        <TextField label="Search" icon="magnify" value={search} onChangeText={setSearch} />
+        items.length >= SEARCH_FROM && (
+          <TextField label="Search" icon="magnify" value={search} onChangeText={setSearch} />
+        )
       )}
       {items.length > 0 && found.length === 0 && (
         <AppText color="textMuted">Nothing matches your search.</AppText>

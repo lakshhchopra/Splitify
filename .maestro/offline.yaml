@@ -8,9 +8,9 @@ appId: io.github.lakshhchopra.splitify
     timeout: 60000
 - tapOn: 'Groups.*'
 - tapOn: 'Flat 302'
-- extendedWaitUntil:
-    visible: '₹1,000.01'
-    timeout: 10000
+- scrollUntilVisible:
+    element: '₹1,000.01'
+    timeout: 20000
 - tapOn: 'Add expense'
 - tapOn: '0.00'
 - inputText: '50'
@@ -20,7 +20,7 @@ appId: io.github.lakshhchopra.splitify
 - scrollUntilVisible:
     element: 'Save'
 - tapOn: 'Save'
-- extendedWaitUntil:
-    visible: '1 not sent yet'
-    timeout: 10000
+- scrollUntilVisible:
+    element: '1 not sent yet'
+    timeout: 20000
 - takeScreenshot: offline

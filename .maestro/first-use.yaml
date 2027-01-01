@@ -37,8 +37,8 @@ appId: io.github.lakshhchopra.splitify
 - scrollUntilVisible:
     element: 'Save'
 - tapOn: 'Save'
-- extendedWaitUntil:
-    visible: '₹1,000.01'
+- scrollUntilVisible:
+    element: '₹1,000.01'
     timeout: 30000
 - takeScreenshot: group
 - tapOn: 'Dinner'

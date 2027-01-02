@@ -131,11 +131,15 @@ export interface Entry {
 
 /** `settlements`: never changed and never deleted. */
 export interface Settlement {
+  /** `netting` moves debts away from someone who leaves with a total of zero. */
+  kind: 'payment' | 'netting';
   sign: 1 | -1;
   reversesId: string | null;
   payerId: string;
   payeeId: string;
   amount: number;
+  /** The debts that this cleared. With simplified debts they can be between other people. */
+  transfers: Transfer[];
   method: PaymentMethod;
   reference: string;
   note: string;

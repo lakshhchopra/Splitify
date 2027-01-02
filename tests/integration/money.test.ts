@@ -57,6 +57,36 @@ test('two payments of the full amount at the same time: one wins', async () => {
   expect(await owes(groupId, ravi, asha)).toBe(0);
 });
 
+test('with simplified debts, one payment can clear a chain, and the person between can leave', async () => {
+  // Ravi owes Asha 10,000. Asha owes Meera 10,000. So only Ravi and Meera matter.
+  await meera.send('createExpense', dinner(groupId, meera, 10_000, asha));
+  await expect(pay(ravi, 4_000, ravi, meera)).rejects.toThrow(refused('OVER_SETTLEMENT'));
+  await asha.send('updateGroup', {
+    groupId,
+    name: 'Flat 302',
+    description: '',
+    requireApproval: false,
+    simplify: true,
+    expectedVersion: 1,
+  });
+  await expect(pay(ravi, 10_001, ravi, meera)).rejects.toThrow(refused('OVER_SETTLEMENT'));
+  const { settlementId } = await pay(ravi, 4_000, ravi, meera);
+  expect(await owes(groupId, ravi, asha)).toBe(6_000);
+  expect(await owes(groupId, asha, meera)).toBe(6_000);
+  await expectSound(groupId);
+  await meera.send('deleteSettlement', { groupId, settlementId, reason: 'It never arrived' });
+  expect(await owes(groupId, asha, meera)).toBe(10_000);
+
+  await asha.send('transferOwnership', {
+    groupId,
+    personId: meera.uid,
+    groupName: 'Flat 302',
+  });
+  await asha.send('leaveGroup', { groupId });
+  expect(await owes(groupId, ravi, meera)).toBe(10_000);
+  expect(await owes(groupId, ravi, asha)).toBe(0);
+});
+
 describe('personal debts', () => {
   const lend = async () =>
     (

@@ -61,8 +61,8 @@ export async function checkGroup(db: Firestore, groupId: string): Promise<string
         ledger.apply(transfers, sign);
       }
       for (const row of settlements.docs) {
-        const { payerId, payeeId, amount, sign } = row.data();
-        ledger.add(payerId, payeeId, -sign * amount);
+        const { transfers, sign } = row.data();
+        ledger.apply(transfers, sign === 1 ? -1 : 1);
       }
       if (sorted(ledger.toValues()) !== sorted(balances.data()?.pairs ?? {})) {
         problems.push('stored balances');

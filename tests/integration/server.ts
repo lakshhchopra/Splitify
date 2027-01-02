@@ -11,9 +11,12 @@ import { ask, execute } from '../../functions/src/execute';
 import { checkGroup } from '../../functions/src/jobs';
 
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
 if (getApps().length === 0) initializeApp({ projectId: 'demo-splitify' });
 export const db = getFirestore();
 export const today = toIsoDate(Date.now());
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- each command has its own result */
 
 /** A signed-in person who sends commands, as the browser would. */
 export class Person {
@@ -25,7 +28,6 @@ export class Person {
   get uid() {
     return this.actor.uid;
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each command has its own result
   send<K extends CommandName>(
     type: K,
     payload: CommandInput<K>,
@@ -33,7 +35,6 @@ export class Person {
   ): Promise<any> {
     return execute(db, this.actor, { opId, type, payload });
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each question has its own answer
   ask(type: string, payload: object = {}): Promise<any> {
     return ask(db, this.actor, { type, payload });
   }

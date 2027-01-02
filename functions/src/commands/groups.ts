@@ -1,15 +1,19 @@
 import { createHash, createHmac } from 'node:crypto';
 
 import {
+  bypass,
   nextDueDate,
   toIsoDate,
   type CommandPayload,
   type FinalStatement,
+  type Group,
   type Invitation,
   type Ledger,
   type Member,
   type Role,
+  type Settlement,
   type Template,
+  type Transfer,
   type UserGroup,
 } from '@domain';
 
@@ -24,6 +28,7 @@ import {
   loadLedger,
   loadMembers,
   openGroup,
+  saveLedger,
   touch,
   type Ctx,
   type GroupAccess,
@@ -327,7 +332,7 @@ function endMembership(
   status: 'left' | 'removed',
   ledger: Ledger,
   names: ReadonlyMap<string, Member>,
-): void {
+): number {
   ctx.tx.update(memberRef(ctx, access.id, personId), { status, endedAt: ctx.now });
   ctx.tx.update(myGroupRef(ctx, personId, access.id), { status });
   ctx.tx.create(collection<FinalStatement>(ctx.db, 'finalStatements').doc(ctx.opId), {
@@ -340,7 +345,7 @@ function endMembership(
       amount,
     })),
   });
-  touch(ctx, access, { memberCount: access.group.memberCount - 1 });
+  return touch(ctx, access, { memberCount: access.group.memberCount - 1 });
 }
 
 export async function removeMember(ctx: Ctx, payload: CommandPayload<'removeMember'>) {
@@ -358,12 +363,47 @@ export async function removeMember(ctx: Ctx, payload: CommandPayload<'removeMemb
   return {};
 }
 
+/** With simplified debts only the total counts, because the others can pay each other. */
+export const isSettled = (ledger: Ledger, personId: string, group: Group): boolean =>
+  ledger.debtsOf(personId).size === 0 || (group.simplify && ledger.position(personId) === 0);
+
+/** Records the debts that moved to others when someone left with a total of zero. */
+export function writeNetting(
+  ctx: Ctx,
+  groupId: string,
+  ledger: Ledger,
+  transfers: Transfer[],
+  seq: number,
+): void {
+  if (transfers.length === 0) return;
+  saveLedger(ctx, groupId, ledger, seq);
+  ctx.tx.create(inGroup<Settlement>(ctx.db, groupId, 'settlements').doc(`${ctx.opId}_${ctx.uid}`), {
+    kind: 'netting',
+    sign: 1,
+    reversesId: null,
+    payerId: ctx.uid,
+    payeeId: ctx.uid,
+    amount: 0,
+    transfers,
+    method: 'other',
+    reference: '',
+    note: '',
+    occurredOn: toIsoDate(ctx.now),
+    reason: null,
+    createdBy: ctx.uid,
+    createdAt: ctx.now,
+    seq,
+  });
+}
+
 export async function leaveGroup(ctx: Ctx, payload: CommandPayload<'leaveGroup'>) {
   const access = await openGroup(ctx, payload.groupId, 'A21');
   if (access.me.role === 'owner') throw new CommandError('OWNER_MUST_TRANSFER');
   const ledger = await loadLedger(ctx, access.id);
-  if (ledger.debtsOf(ctx.uid).size > 0) throw new CommandError('BALANCE_NOT_ZERO');
-  endMembership(ctx, access, ctx.uid, 'left', ledger, new Map());
+  if (!isSettled(ledger, ctx.uid, access.group)) throw new CommandError('BALANCE_NOT_ZERO');
+  const moved = bypass(ledger, ctx.uid);
+  const seq = endMembership(ctx, access, ctx.uid, 'left', ledger, new Map());
+  writeNetting(ctx, access.id, ledger, moved, seq);
   audit(ctx, access.id, 'member.left', ctx.uid);
   return {};
 }

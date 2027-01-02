@@ -9,7 +9,7 @@ import {
   parseInrToPaise,
   type Transfer,
 } from '..';
-import { Ledger, assertSettlement, calculateExpense, calculateRefund } from '../../expense';
+import { Ledger, calculateExpense, calculateRefund, settle } from '../../expense';
 import type { Values } from '../../model';
 
 /** Specification 5.12. */
@@ -113,12 +113,11 @@ describe('settlements, refunds and revisions', () => {
   test('GV-10 overpayment is rejected and a reversal restores the debt', () => {
     const ledger = ledgerOf(equalExpense({ B: 10_000 }, 'A'));
     expect(ledger.owes('A', 'B')).toBe(10_000);
-    expect(errorCode(() => assertSettlement(ledger, 'A', 'B', 15_000))).toBe('OVER_SETTLEMENT');
+    expect(errorCode(() => settle(ledger, 'A', 'B', 15_000, false))).toBe('OVER_SETTLEMENT');
 
-    assertSettlement(ledger, 'A', 'B', 10_000);
-    ledger.add('A', 'B', -10_000);
+    const cleared = settle(ledger, 'A', 'B', 10_000, false);
     expect(ledger.owes('A', 'B')).toBe(0);
-    ledger.add('A', 'B', 10_000);
+    ledger.apply(cleared, 1);
     expect(ledger.owes('A', 'B')).toBe(10_000);
   });
 

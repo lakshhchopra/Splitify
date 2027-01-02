@@ -10,7 +10,7 @@ import {
   suggestSettlements,
   type Split,
 } from '..';
-import { Ledger, assertSettlement, calculateExpense, calculateRefund } from '../../expense';
+import { Ledger, bypass, calculateExpense, calculateRefund, settle } from '../../expense';
 
 const amounts = (values: Record<string, number>) => new Map(Object.entries(values));
 
@@ -96,8 +96,8 @@ const owe = (debtor: string, creditor: string) =>
 test('rejects a payment to yourself, or to someone who owes you', () => {
   const ledger = new Ledger();
   ledger.apply(owe('B', 'A').transfers, 1);
-  expect(() => assertSettlement(ledger, 'A', 'A', 1)).toThrow('different');
-  expect(() => assertSettlement(ledger, 'A', 'B', 1)).toThrow('0 paise');
+  expect(() => settle(ledger, 'A', 'A', 1, true)).toThrow('different');
+  expect(() => settle(ledger, 'A', 'B', 1, true)).toThrow('0 paise');
 });
 
 test('rejects a refund above what is left', () => {
@@ -125,6 +125,27 @@ test('a circle of debts needs no simplified payments, but the direct debts remai
   expect(suggestSettlements(ledger.positions(ledger.people()))).toEqual([]);
   expect(ledger.owes('A', 'B')).toBe(100);
   expect(ledger.transfers()).toHaveLength(3);
+});
+
+test('a simplified payment between people without a direct debt clears both debts', () => {
+  const ledger = new Ledger();
+  ledger.apply([...owe('A', 'B').transfers, ...owe('B', 'C').transfers], 1);
+  expect(() => settle(ledger, 'A', 'C', 100, false)).toThrow('0 paise');
+  expect(() => settle(ledger, 'A', 'C', 101, true)).toThrow('100 paise');
+  const cleared = settle(ledger, 'A', 'C', 40, true);
+  expect(ledger.toValues()).toEqual({ 'A|B': 60, 'B|C': 60 });
+  ledger.apply(cleared, 1);
+  expect(ledger.toValues()).toEqual({ 'A|B': 100, 'B|C': 100 });
+});
+
+test('someone whose total is zero can be taken out', () => {
+  const ledger = new Ledger();
+  ledger.apply([...owe('A', 'B').transfers, ...owe('B', 'C').transfers], 1);
+  expect(() => bypass(ledger, 'A')).toThrow('zero');
+  const moved = bypass(ledger, 'B');
+  expect(ledger.toValues()).toEqual({ 'A|C': 100 });
+  ledger.apply(moved, 1);
+  expect(ledger.toValues()).toEqual({ 'A|B': 100, 'B|C': 100 });
 });
 
 test.each([

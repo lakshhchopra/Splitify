@@ -11,7 +11,7 @@ import {
   suggestSettlements,
   sumAmounts,
 } from '..';
-import { Ledger, calculateExpense, calculateRefund, subtract } from '../../expense';
+import { Ledger, bypass, calculateExpense, calculateRefund, settle, subtract } from '../../expense';
 
 const PEOPLE = ['a', 'b', 'c', 'd', 'e', 'f'];
 const sum = (values: Iterable<number>) => [...values].reduce((total, value) => total + value, 0);
@@ -136,6 +136,25 @@ test('the suggested payments clear every position in fewer payments than people'
       }
       expect([...remaining.values()].every((position) => position === 0)).toBe(true);
       expect(payments.length).toBeLessThanOrEqual(Math.max(0, positions.size - 1));
+    }),
+  );
+});
+
+test('paying every suggestion leaves no debt, and each payment can be taken back', async () => {
+  await fc.assert(
+    fc.property(fc.array(expense, { minLength: 1, maxLength: 12 }), (rows) => {
+      const ledger = new Ledger();
+      for (const row of rows) ledger.apply(row.transfers, 1);
+      const before = new Ledger(ledger.toValues()).transfers();
+      const cleared = suggestSettlements(ledger.positions(PEOPLE)).map(({ from, to, amount }) =>
+        settle(ledger, from, to, amount, true),
+      );
+      expect(new Map(ledger.positions(PEOPLE))).toEqual(new Map(PEOPLE.map((id) => [id, 0])));
+      // Payments along existing debts can leave circles. Taking everyone out removes them.
+      const moved = PEOPLE.map((id) => bypass(ledger, id));
+      expect(ledger.toValues()).toEqual({});
+      for (const transfers of [...cleared, ...moved].reverse()) ledger.apply(transfers, 1);
+      expect(ledger.transfers()).toEqual(before);
     }),
   );
 });

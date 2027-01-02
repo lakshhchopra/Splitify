@@ -103,6 +103,7 @@ test('a spreadsheet never runs exported text as a formula, and skips deleted row
   } as unknown as ExpenseRecord;
   const payment = {
     id: 's',
+    kind: 'payment',
     sign: 1,
     reversesId: null,
     payerId: 'me',

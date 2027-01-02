@@ -1,5 +1,5 @@
 import {
-  assertSettlement,
+  settle,
   type CommandPayload,
   type Debt,
   type DebtEntry,
@@ -38,12 +38,19 @@ export async function recordSettlement(ctx: Ctx, payload: CommandPayload<'record
     if (status === undefined || status === 'pending') throw new CommandError('NOT_FOUND');
   }
   const ledger = await loadLedger(ctx, groupId);
-  assertSettlement(ledger, payment.payerId, payment.payeeId, payment.amount);
-  ledger.add(payment.payerId, payment.payeeId, -payment.amount);
+  const transfers = settle(
+    ledger,
+    payment.payerId,
+    payment.payeeId,
+    payment.amount,
+    access.group.simplify,
+  );
   const seq = touch(ctx, access);
   saveLedger(ctx, groupId, ledger, seq);
   ctx.tx.create(inGroup<Settlement>(ctx.db, groupId, 'settlements').doc(ctx.opId), {
     ...payment,
+    transfers,
+    kind: 'payment',
     sign: 1,
     reversesId: null,
     reason: null,
@@ -63,11 +70,11 @@ export async function deleteSettlement(ctx: Ctx, payload: CommandPayload<'delete
   const payment = await load(ctx.tx, settlements.doc(settlementId));
   const party = [payment.payerId, payment.payeeId, payment.createdBy].includes(ctx.uid);
   demand(access, party ? 'A9' : 'A8');
-  if (payment.sign !== 1 || (await ctx.tx.get(reversal)).exists) {
+  if (payment.kind !== 'payment' || payment.sign !== 1 || (await ctx.tx.get(reversal)).exists) {
     throw new CommandError('REVERSAL_IS_FINAL');
   }
   const ledger = await loadLedger(ctx, groupId);
-  ledger.add(payment.payerId, payment.payeeId, payment.amount);
+  ledger.apply(payment.transfers, 1);
   const seq = touch(ctx, access);
   saveLedger(ctx, groupId, ledger, seq);
   ctx.tx.create(reversal, {

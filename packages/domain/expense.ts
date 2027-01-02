@@ -176,7 +176,7 @@ export class Ledger {
     return new Map([...people].map((person) => [person, this.position(person)]));
   }
 
-  /** All direct debts, largest first. */
+  /** All direct debts, largest first. The order never depends on how they came about. */
   transfers(): Transfer[] {
     return [...this.pairs]
       .map(([key, amount]) => {
@@ -185,7 +185,9 @@ export class Ledger {
           ? { from: low, to: high, amount }
           : { from: high, to: low, amount: -amount };
       })
-      .sort((a, b) => b.amount - a.amount || compareKeys(a.from, b.from));
+      .sort(
+        (a, b) => b.amount - a.amount || compareKeys(a.from, b.from) || compareKeys(a.to, b.to),
+      );
   }
 
   people(): Set<string> {
@@ -197,19 +199,104 @@ export class Ledger {
   }
 }
 
-/** Rejects a payment larger than what the payer owes the payee now. */
-export function assertSettlement(
+/** The debts that a change took away. Stored with the change, so that a replay needs no rules. */
+function difference(before: Ledger, after: Ledger): Transfer[] {
+  const rest = new Ledger(before.toValues());
+  rest.apply(after.transfers(), -1);
+  return rest.transfers();
+}
+
+/** A circle of debts, such as A to B to C to A, or null. */
+function findCircle(ledger: Ledger): Transfer[] | null {
+  const debts = new Map<string, Transfer[]>();
+  for (const transfer of ledger.transfers()) {
+    debts.set(transfer.from, [...(debts.get(transfer.from) ?? []), transfer]);
+  }
+  const finished = new Set<string>();
+  const path: Transfer[] = [];
+  const visit = (person: string): Transfer[] | null => {
+    const start = path.findIndex(({ from }) => from === person);
+    if (start >= 0) return path.slice(start);
+    if (finished.has(person)) return null;
+    for (const transfer of debts.get(person) ?? []) {
+      path.push(transfer);
+      const circle = visit(transfer.to);
+      if (circle !== null) return circle;
+      path.pop();
+    }
+    finished.add(person);
+    return null;
+  };
+  for (const person of [...debts.keys()].sort(compareKeys)) {
+    const circle = visit(person);
+    if (circle !== null) return circle;
+  }
+  return null;
+}
+
+/** Circles change nobody's total, so they can go. */
+function cancelCircles(ledger: Ledger): void {
+  for (let circle = findCircle(ledger); circle !== null; circle = findCircle(ledger)) {
+    const amount = Math.min(...circle.map((transfer) => transfer.amount));
+    for (const { from, to } of circle) ledger.add(from, to, -amount);
+  }
+}
+
+/**
+ * The most that `payer` can pay `payee` now. In a group with simplified debts, someone who owes
+ * money overall can also pay anyone who is owed money overall.
+ */
+export function payableAmount(
+  ledger: Ledger,
+  payer: string,
+  payee: string,
+  simplify: boolean,
+): number {
+  const overall = simplify ? Math.min(-ledger.position(payer), ledger.position(payee)) : 0;
+  return Math.max(0, ledger.owes(payer, payee), overall);
+}
+
+/** Books a payment in the ledger, and returns the debts that it cleared. */
+export function settle(
   ledger: Ledger,
   payer: string,
   payee: string,
   amount: number,
-): void {
+  simplify: boolean,
+): Transfer[] {
   if (payer === payee) throw invalid('The payer and the payee must be different people');
   assertRecordAmount(amount);
-  const owed = Math.max(0, ledger.owes(payer, payee));
-  if (amount > owed) {
-    throw new AccountingError('OVER_SETTLEMENT', `The amount owed is ${owed} paise`);
+  const limit = payableAmount(ledger, payer, payee, simplify);
+  if (amount > limit) {
+    throw new AccountingError('OVER_SETTLEMENT', `The amount owed is ${limit} paise`);
   }
+  const before = new Ledger(ledger.toValues());
+  const direct = amount <= ledger.owes(payer, payee);
+  ledger.add(payer, payee, -amount);
+  if (!direct) cancelCircles(ledger);
+  return difference(before, ledger);
+}
+
+/**
+ * Takes someone with a total of zero out of the ledger: whoever owed them now owes the people they
+ * owed. Nobody's total changes. Returns the debts that changed.
+ */
+export function bypass(ledger: Ledger, person: string): Transfer[] {
+  if (ledger.position(person) !== 0) throw invalid('The balance must be zero');
+  const before = new Ledger(ledger.toValues());
+  const debts = [...ledger.debtsOf(person)].sort(([a], [b]) => compareKeys(a, b));
+  const creditors = debts.filter(([, amount]) => amount > 0);
+  const debtors = debts.filter(([, amount]) => amount < 0);
+  for (const [creditor] of creditors) {
+    for (const [debtor] of debtors) {
+      const amount = Math.min(ledger.owes(person, creditor), ledger.owes(debtor, person));
+      if (amount <= 0) continue;
+      ledger.add(person, creditor, -amount);
+      ledger.add(debtor, person, -amount);
+      ledger.add(debtor, creditor, amount);
+    }
+  }
+  return difference(before, ledger);
 }
 
 /** Payments that were not deleted. */
@@ -217,5 +304,7 @@ export function activeSettlements<T extends Settlement & { readonly id?: string 
   settlements: readonly T[],
 ): T[] {
   const reversed = new Set(settlements.map((row) => row.reversesId));
-  return settlements.filter((row) => row.sign === 1 && !(row.id && reversed.has(row.id)));
+  return settlements.filter(
+    (row) => row.kind === 'payment' && row.sign === 1 && !(row.id && reversed.has(row.id)),
+  );
 }

@@ -1,5 +1,6 @@
 import {
   Ledger,
+  bypass,
   type Balances,
   type CommandPayload,
   type Debt,
@@ -9,6 +10,7 @@ import {
   type UserProfile,
 } from '@domain';
 
+import { isSettled, writeNetting } from './groups';
 import { CommandError, collection, groupRef, inGroup, type Ctx } from '../context';
 
 const CONSENT_VERSION = 1;
@@ -62,7 +64,7 @@ export async function deleteAccount(ctx: Ctx, _payload: CommandPayload<'deleteAc
     })),
   );
   for (const { mine: membership, group, balances } of details) {
-    if (new Ledger(balances?.pairs).debtsOf(ctx.uid).size > 0) {
+    if (!isSettled(new Ledger(balances?.pairs), ctx.uid, group)) {
       blocked.push(`Settle up in ${group.name}.`);
     }
     const alone = group.memberCount <= 1;
@@ -77,7 +79,9 @@ export async function deleteAccount(ctx: Ctx, _payload: CommandPayload<'deleteAc
   }
   if (blocked.length > 0) throw new CommandError('ACCOUNT_DELETE_BLOCKED', blocked.join(' '));
 
-  for (const { id, mine: membership, group } of details) {
+  for (const { id, mine: membership, group, balances } of details) {
+    const ledger = new Ledger(balances?.pairs);
+    writeNetting(ctx, id, ledger, bypass(ledger, ctx.uid), group.seq + 1);
     const active = membership.status === 'active';
     ctx.tx.update(inGroup<Member>(ctx.db, id, 'members').doc(ctx.uid), {
       displayName: FORMER,

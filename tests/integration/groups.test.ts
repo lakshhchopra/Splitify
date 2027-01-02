@@ -213,6 +213,20 @@ test('an archived group is read only until the owner opens it again', async () =
 });
 
 describe('deleting an account', () => {
+  test('removes the person, and keeps what the others need', async () => {
+    const { getAuth } = await import('firebase-admin/auth');
+    await getAuth().createUser({ uid: meera.uid, email: meera.actor.email ?? '' });
+    await meera.send('createExpense', dinner(groupId, meera, 300, meera));
+    await meera.send('deleteAccount', {});
+    expect(await member(meera)).toMatchObject({ displayName: 'Former member', status: 'left' });
+    expect(await read(`users/${meera.uid}`)).toMatchObject({ email: '', status: 'deleted' });
+    expect((await group()).memberCount).toBe(2);
+    await expect(getAuth().getUser(meera.uid)).rejects.toThrow();
+    await expect(meera.send('updateProfile', { displayName: 'Back' })).rejects.toThrow(
+      refused('ONBOARDING_REQUIRED'),
+    );
+  });
+
   test('needs a recent sign-in, no debts and no group that depends on it', async () => {
     await asha.send('createExpense', dinner(groupId, asha, 1000, asha, ravi));
     await expect(asha.send('deleteAccount', {})).rejects.toThrow(/Settle up.*owner/);

@@ -1,10 +1,7 @@
-node_modules
-android
-ios
 dist
+functions/lib
 coverage
-.expo
-expo-env.d.ts
 package-lock.json
 documents
-LICENSE
+playwright-report
+test-results

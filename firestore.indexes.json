@@ -1,0 +1,52 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "records",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "occurredOn", "order": "DESCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "comments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "recordId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "templates",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        { "fieldPath": "state", "order": "ASCENDING" },
+        { "fieldPath": "nextDueOn", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "attachments",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "ops", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "ops", "fieldPath": "result", "indexes": [] },
+    { "collectionGroup": "entries", "fieldPath": "paid", "indexes": [] },
+    { "collectionGroup": "entries", "fieldPath": "shares", "indexes": [] },
+    { "collectionGroup": "entries", "fieldPath": "transfers", "indexes": [] },
+    { "collectionGroup": "records", "fieldPath": "paid", "indexes": [] },
+    { "collectionGroup": "records", "fieldPath": "shares", "indexes": [] },
+    { "collectionGroup": "records", "fieldPath": "transfers", "indexes": [] },
+    { "collectionGroup": "records", "fieldPath": "splitInput", "indexes": [] },
+    { "collectionGroup": "records", "fieldPath": "netPaid", "indexes": [] },
+    { "collectionGroup": "records", "fieldPath": "netShares", "indexes": [] },
+    { "collectionGroup": "templates", "fieldPath": "splitInput", "indexes": [] },
+    { "collectionGroup": "state", "fieldPath": "pairs", "indexes": [] }
+  ]
+}

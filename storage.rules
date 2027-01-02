@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // A new photo waits here until the server has checked and cleaned it.
+    match /uploads/{uid}/{groupId}/{attachmentId} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size <= 5 * 1000 * 1000
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    match /receipts/{groupId}/{attachmentId} {
+      allow get: if request.auth != null
+        && firestore.get(/databases/(default)/documents/groups/$(groupId)/members/$(request.auth.uid)).data.status == 'active';
+    }
+  }
+}

@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// Browsers only read. Every change goes through Cloud Functions, which check the sums, limits and
+// permissions in one transaction. So there is no "allow write" in this file.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function member(groupId) {
+      return get(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid)).data;
+    }
+    function active(groupId) {
+      return signedIn() && member(groupId).status == 'active';
+    }
+    function manager(groupId) {
+      return active(groupId) && member(groupId).role in ['owner', 'admin'];
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      match /groups/{groupId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /groups/{groupId} {
+      allow get: if active(groupId);
+      match /{name}/{id} {
+        allow read: if active(groupId)
+          && name in ['members', 'records', 'entries', 'settlements', 'state', 'comments',
+                      'attachments', 'templates', 'occurrences'];
+      }
+      match /audit/{id} {
+        allow read: if manager(groupId);
+      }
+    }
+
+    match /personalDebts/{debtId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.parties;
+      match /entries/{entryId} {
+        allow read: if signedIn() && request.auth.uid in resource.data.parties;
+      }
+    }
+
+    match /invitations/{id} {
+      allow read: if manager(resource.data.groupId);
+    }
+
+    match /finalStatements/{id} {
+      allow read: if signedIn() && request.auth.uid == resource.data.personId;
+    }
+
+    match /config/public {
+      allow get: if true;
+    }
+  }
+}

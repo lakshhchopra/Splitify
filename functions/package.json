@@ -1,0 +1,14 @@
+{
+  "name": "splitify-functions",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1",
+    "sharp": "^0.35.6"
+  }
+}

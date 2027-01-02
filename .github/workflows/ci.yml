@@ -35,7 +35,15 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npm run test:server
+      - name: Server and rules tests
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:server 2>&1 | tee server.log || {
+            summary=$(grep -vE "^\s*$" server.log | grep -iE -A3 "error|fail|✗|×|java|port" | tail -c 3500)
+            echo "::error title=Server tests::${summary//$'\n'/%0A}"
+            exit 1
+          }
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()

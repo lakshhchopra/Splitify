@@ -12,7 +12,31 @@ export default defineConfig({
   root: path('./apps/web'),
   envDir: path('.'),
   resolve: { alias },
-  build: { outDir: path('./dist'), emptyOutDir: true, sourcemap: false },
+  build: {
+    outDir: path('./dist'),
+    emptyOutDir: true,
+    sourcemap: false,
+    // Libraries change less often than the app, so a release does not download them again.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'firebase',
+              // Storage is only needed for receipts, and loads with them.
+              test: (id: string) =>
+                /node_modules[\\/](@firebase|firebase)[\\/]/.test(id) && !id.includes('storage'),
+            },
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 900,
+  },
   plugins: [
     react(),
     VitePWA({

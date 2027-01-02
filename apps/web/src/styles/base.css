@@ -1,0 +1,194 @@
+/* Colours are checked against WCAG AA: every text colour reaches 4.5:1 on --bg, --card and --fill. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f2f4f2, #0a0d0b);
+  --card: light-dark(#ffffff, #151917);
+  --raised: light-dark(#ffffff, #1d2320);
+  --fill: light-dark(#e9edea, #222826);
+  --line: light-dark(rgb(14 21 18 / 0.09), rgb(255 255 255 / 0.09));
+  --text: light-dark(#0e1512, #f1f5f3);
+  --muted: light-dark(#56625c, #9aa6a0);
+  --accent: light-dark(#00694a, #5fd6a6);
+  --on-accent: light-dark(#ffffff, #00271a);
+  --soft: light-dark(#d8eee3, #10372a);
+  --on-soft: light-dark(#00513a, #a6efcf);
+  --owe: light-dark(#b23c17, #ff9e7a);
+  --danger: light-dark(#c0261c, #ff8a80);
+  --glass: light-dark(rgb(255 255 255 / 0.9), rgb(32 38 35 / 0.9));
+  --shade: light-dark(rgb(10 20 15 / 0.32), rgb(0 0 0 / 0.6));
+  --lift: 0 1px 2px rgb(10 20 15 / 0.05), 0 12px 32px rgb(10 20 15 / 0.12);
+
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --radius: 22px;
+  --gap: 12px;
+  --edge: 16px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--text);
+  font:
+    400 1rem/1.45 -apple-system,
+    'Inter Variable',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+svg {
+  flex: none;
+  display: block;
+}
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--soft);
+  color: var(--on-soft);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Type */
+.display {
+  font-size: clamp(2.9rem, 14vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.title {
+  font-size: 2.05rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+}
+.heading {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.strong {
+  font-weight: 600;
+}
+.small {
+  font-size: 0.875rem;
+  letter-spacing: -0.006em;
+}
+.tiny {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.owed {
+  color: var(--accent);
+}
+.owe {
+  color: var(--owe);
+}
+.center {
+  text-align: center;
+}
+.money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The amount that matters is the rupees, so the sign and the paise step back. */
+.display .money-sign {
+  font-size: 0.56em;
+  font-weight: 600;
+  vertical-align: 0.5em;
+  margin-right: 0.08em;
+  letter-spacing: 0;
+}
+.display .money-paise {
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  opacity: 0.55;
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

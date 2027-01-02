@@ -10,6 +10,7 @@ import {
   parseInrToPaise,
   suggestSettlements,
   sumAmounts,
+  type Transfer,
 } from '..';
 import { Ledger, bypass, calculateExpense, calculateRefund, settle, subtract } from '../../expense';
 
@@ -146,8 +147,15 @@ test('paying every suggestion leaves no debt, and each payment can be taken back
       const ledger = new Ledger();
       for (const row of rows) ledger.apply(row.transfers, 1);
       const before = new Ledger(ledger.toValues()).transfers();
-      const cleared = suggestSettlements(ledger.positions(PEOPLE)).map(({ from, to, amount }) =>
-        settle(ledger, from, to, amount, true),
+      const cleared = suggestSettlements(ledger.positions(PEOPLE)).flatMap(
+        ({ from, to, amount }) => {
+          const payments: Transfer[][] = [];
+          // One payment has a limit, so a very large debt is paid in parts.
+          for (let left = amount; left > 0; left -= MAX_PAISE) {
+            payments.push(settle(ledger, from, to, Math.min(left, MAX_PAISE), true));
+          }
+          return payments;
+        },
       );
       expect(new Map(ledger.positions(PEOPLE))).toEqual(new Map(PEOPLE.map((id) => [id, 0])));
       // Payments along existing debts can leave circles. Taking everyone out removes them.
